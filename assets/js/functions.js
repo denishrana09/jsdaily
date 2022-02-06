@@ -225,55 +225,55 @@
 
   /* ------------------  AJAX CONTACT FORM  ------------------ */
 
-  var contactForm = $(".contactForm"),
-    contactResult = $(".contact-result");
+  // var contactForm = $(".contactForm"),
+  //   contactResult = $(".contact-result");
 
-  contactForm.validate({
-    debug: false,
-    submitHandler: function (contactForm) {
-      $(contactResult, contactForm).html("Please Wait...");
-      $.ajax({
-        type: "POST",
-        url: "assets/php/contact.php",
-        data: $(contactForm).serialize(),
-        timeout: 20000,
-        success: function (msg) {
-          //window.location.href = "thanks-you.html";
-          // Active this line if you need to add message alerts instead of Thanks You page
-          $(contactResult, contactForm)
-            .html(
-              '<div class="alert alert-success" role="alert"><strong>Thank you. We will contact you shortly.</strong></div>'
-            )
-            .delay(3000)
-            .fadeOut(2000);
-        },
-        error: $(".thanks").show(),
-      });
-      return false;
-    },
-  });
+  // contactForm.validate({
+  //   debug: false,
+  //   submitHandler: function (contactForm) {
+  //     $(contactResult, contactForm).html("Please Wait...");
+  //     $.ajax({
+  //       type: "POST",
+  //       url: "assets/php/contact.php",
+  //       data: $(contactForm).serialize(),
+  //       timeout: 20000,
+  //       success: function (msg) {
+  //         //window.location.href = "thanks-you.html";
+  //         // Active this line if you need to add message alerts instead of Thanks You page
+  //         $(contactResult, contactForm)
+  //           .html(
+  //             '<div class="alert alert-success" role="alert"><strong>Thank you. We will contact you shortly.</strong></div>'
+  //           )
+  //           .delay(3000)
+  //           .fadeOut(2000);
+  //       },
+  //       error: $(".thanks").show(),
+  //     });
+  //     return false;
+  //   },
+  // });
 
-  contactForm.removeAttr("novalidate");
+  // contactForm.removeAttr("novalidate");
 
   // NAVA NATAK
 
-  //   $(".contactForm").ajaxChimp({
-  //     url: "https://jsdaily.us6.list-manage.com/subscribe/post?u=821c08b65db23d908ca30bac8&amp;id=3f4c42bd2f", //Replace with your own mailchimp Campaigns URL.
-  //     callback: chimpCallback,
-  //   });
+  $(".contactForm").ajaxChimp({
+    url: "https://jsdaily.us6.list-manage.com/subscribe/post?u=821c08b65db23d908ca30bac8&amp;id=3f4c42bd2f", //Replace with your own mailchimp Campaigns URL.
+    callback: chimpCallback,
+  });
 
-  //   function chimpCallback(resp) {
-  //     if (resp.result === "success") {
-  //       $(".subscribe-alert")
-  //         .html('<h5 class="alert alert-success">' + resp.msg + "</h5>")
-  //         .fadeIn(1000);
-  //       //$('.subscribe-alert').delay(6000).fadeOut();
-  //     } else if (resp.result === "error") {
-  //       $(".subscribe-alert")
-  //         .html('<h5 class="alert alert-danger">' + resp.msg + "</h5>")
-  //         .fadeIn(1000);
-  //     }
-  //   }
+  function chimpCallback(resp) {
+    if (resp.result === "success") {
+      $(".subscribe-alert-1")
+        .html('<h6 class="alert alert-success">' + resp.msg + "</h6>")
+        .fadeIn(1000);
+      //$('.subscribe-alert').delay(6000).fadeOut();
+    } else if (resp.result === "error") {
+      $(".subscribe-alert-1")
+        .html('<h6 class="alert alert-danger">' + resp.msg + "</h6>")
+        .fadeIn(1000);
+    }
+  }
 
   /* ------------------  SCROLL TO ------------------ */
 

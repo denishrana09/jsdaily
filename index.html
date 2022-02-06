@@ -140,8 +140,6 @@
                     <div class="contact-body">
                       <form
                         class="contactForm mb-0"
-                        method="post"
-                        action="assets/php/contact.php"
                       >
                         <div class="row">
                           <div class="col-12">
@@ -151,7 +149,7 @@
                                 class="form-control"
                                 type="text"
                                 id="name"
-                                name="contact-name"
+                                name="FNAME"
                                 placeholder="e.g Denish Rana"
                                 required="required"
                               />
@@ -162,13 +160,14 @@
                               <label for="email">your email</label>
                               <input
                                 class="form-control"
-                                type="text"
+                                type="email"
                                 id="email"
                                 name="contact-email"
                                 placeholder="e.g denish@jsdaily.org"
                                 required="required"
                               />
                             </div>
+                            <input type="hidden" value="discordList" name="MMERGE6">
                           </div>
                           <div class="col-12">
                             <button class="btn--block btn btn--secondary mb-20">
@@ -180,6 +179,7 @@
                           </div>
                         </div>
                       </form>
+                      <div class="subscribe-alert-1"></div>
                     </div>
                     <!-- End .contact-body-->
                   </div>
@@ -878,7 +878,7 @@
                     </div>
                   </div>
                   <div class="col-12 col-md-8 col-lg-8">
-                    <h3>Want Free Javacript Career Guidance ?</h3>
+                    <h3>Want Free Career Guidance ?</h3>
                     <div class="form-action">
                       <form class="mb-0 form-action mailchimp">
                         <div class="input-group">
@@ -888,7 +888,7 @@
                             placeholder="Enter E-mail Address"
                             required="required"
                           />
-                          <input type="hidden" value="newsletterlist" name="MMERGE6">
+                          <input type="hidden" value="careerList" name="MMERGE6">
                           <button class="btn btn--secondary">
                             <span>Get Started!</span>
                           </button>
