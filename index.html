@@ -24,6 +24,7 @@
     -->
     <link href="assets/css/vendor.min.css" rel="stylesheet" />
     <link href="assets/css/style.css" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/cookiealert.css" />
   </head>
   <body class="body-scroll">
     <!-- Document Wrapper-->
@@ -138,9 +139,7 @@
                       </div>
                     </div>
                     <div class="contact-body">
-                      <form
-                        class="contactForm mb-0"
-                      >
+                      <form class="contactForm mb-0">
                         <div class="row">
                           <div class="col-12">
                             <div class="form-group">
@@ -167,7 +166,11 @@
                                 required="required"
                               />
                             </div>
-                            <input type="hidden" value="discordList" name="MMERGE6">
+                            <input
+                              type="hidden"
+                              value="discordList"
+                              name="MMERGE6"
+                            />
                           </div>
                           <div class="col-12">
                             <button class="btn--block btn btn--secondary mb-20">
@@ -324,7 +327,8 @@
               <div class="heading">
                 <h2 class="heading-title">About The Community</h2>
                 <p class="heading-desc">
-                  Full of like minded people that want to grow together. You can ask anything about javascript or about career guidance.
+                  Full of like minded people that want to grow together. You can
+                  ask anything about javascript or about career guidance.
                 </p>
               </div>
               <div class="row about-list">
@@ -509,7 +513,9 @@
                       ></a>
                     </li>
                     <li>
-                      <a href="https://www.linkedin.com/in/denish-rana" target="_blank"
+                      <a
+                        href="https://www.linkedin.com/in/denish-rana"
+                        target="_blank"
                         ><i class="fab fa-linkedin"></i
                       ></a>
                     </li>
@@ -521,7 +527,7 @@
                   </ul>
                 </div>
               </div>
-                <!-- <h3>Education Backgroud</h3>
+              <!-- <h3>Education Backgroud</h3>
                 <div class="education-list">
                   <div class="row">
                     <div class="col">
@@ -546,11 +552,10 @@
                     </div>
                   </div>
                 </div> -->
-              </div>
             </div>
           </div>
-          <!-- End .row  -->
         </div>
+        <!-- End .row  -->
         <!-- End .container  -->
       </section>
       <!-- End #banner2  -->
@@ -888,7 +893,11 @@
                             placeholder="Enter E-mail Address"
                             required="required"
                           />
-                          <input type="hidden" value="careerList" name="MMERGE6">
+                          <input
+                            type="hidden"
+                            value="careerList"
+                            name="MMERGE6"
+                          />
                           <button class="btn btn--secondary">
                             <span>Get Started!</span>
                           </button>
@@ -927,7 +936,10 @@
                 </div>
               </div>
               <div class="col-12 col-md-12 col-lg-7 text-center">
-                <span class="text-white font-18">It's easier to change yourself than to change the world.</span>
+                <span class="text-white font-18"
+                  >It's easier to change yourself than to change the
+                  world.</span
+                >
                 <!-- <ul class="list-unstyled footer-navigation">
                   <li><a href="javascript:void(0)">Home</a></li>
                   <li><a href="javascript:void(0)">About</a></li>
@@ -943,7 +955,9 @@
                       ></a>
                     </li>
                     <li>
-                      <a href="https://www.linkedin.com/in/denish-rana" target="_blank"
+                      <a
+                        href="https://www.linkedin.com/in/denish-rana"
+                        target="_blank"
                         ><i class="fab fa-linkedin"></i
                       ></a>
                     </li>
@@ -975,20 +989,130 @@
         <!-- End .container  -->
       </footer>
     </div>
+    <div class="alert alert-dismissible text-center cookiealert" role="alert">
+      <div class="cookiealert-container">
+        We use cookies to ensure you get the best experience on our website.
+        <a href="/privacy-policy.html" target="_blank">Learn more</a>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm acceptcookies"
+          aria-label="Close"
+        >
+          I agree
+        </button>
+      </div>
+    </div>
     <!--  Footer Scripts==
     -->
     <script src="assets/js/vendor/jquery-3.4.1.min.js"></script>
     <script src="assets/js/vendor.min.js"></script>
     <script src="assets/js/functions.js"></script>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-146436091-6"></script>
+    <script src="assets/js/cookiealert.js"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+      var cookieEvent = new CustomEvent("cookieChanged", {
+        bubbles: true,
+        detail: {
+          cookieValue: document.cookie,
+          checkChange: () => {
+            if (cookieEvent.detail.cookieValue != document.cookie) {
+              cookieEvent.detail.cookieValue = document.cookie;
+              return 1;
+            } else {
+              return 0;
+            }
+          },
+          listenCheckChange: () => {
+            setInterval(function () {
+              if (cookieEvent.detail.checkChange() == 1) {
+                cookieEvent.detail.changed = true;
+                //fire the event
+                cookieEvent.target.dispatchEvent(cookieEvent);
+              } else {
+                cookieEvent.detail.changed = false;
+              }
+            }, 1000);
+          },
+          changed: false,
+        },
+      });
 
-      gtag('config', 'UA-146436091-6');
+      function getCookie(name) {
+        var value = `; ${document.cookie}`;
+        var parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(";").shift();
+      }
+
+      /*FIRE cookieEvent EVENT WHEN THE PAGE IS LOADED TO
+        CHECK IF USER CHANGED THE COOKIE VALUE */
+
+      document.addEventListener("DOMContentLoaded", function (e) {
+        e.target.dispatchEvent(cookieEvent);
+      });
+
+      function getCookie(name) {
+        var pattern = RegExp(name + "=.[^;]*");
+        var matched = document.cookie.match(pattern);
+        if (matched) {
+          var cookie = matched[0].split("=");
+          return cookie[1];
+        }
+        return false;
+      }
+
+      document.addEventListener("cookieChanged", function (e) {
+        e.detail.listenCheckChange();
+        if (e.detail.changed === true) {
+          var cookieAccepted = getCookie("acceptCookies");
+          if (cookieAccepted) {
+            var s1 = document.createElement("script");
+            s1.async = true;
+            s1.src =
+              "https://www.googletagmanager.com/gtag/js?id=UA-146436091-6";
+            $("head").append(s1);
+
+            var s2 = document.createElement("script");
+            s2.src = "assets/js/ga.js";
+            $("head").append(s2.outerHTML);
+          } else {
+            function clearCookie(d, b, c) {
+              try {
+                if (
+                  (function (h) {
+                    var e = document.cookie.split(";"),
+                      a = "",
+                      f = "",
+                      g = "";
+                    for (i = 0; i < e.length; i++) {
+                      a = e[i].split("=");
+                      f = a[0].replace(/^\s+|\s+$/g, "");
+                      if (f == h) {
+                        if (a.length > 1)
+                          g = unescape(a[1].replace(/^\s+|\s+$/g, ""));
+                        return g;
+                      }
+                    }
+                    return null;
+                  })(d)
+                ) {
+                  b = b || document.domain;
+                  c = c || "/";
+                  document.cookie =
+                    d +
+                    "=; expires=" +
+                    new Date() +
+                    "; domain=" +
+                    b +
+                    "; path=" +
+                    c;
+                }
+              } catch (j) {}
+            }
+            clearCookie("_ga", ".jsdaily.org", "/");
+            clearCookie("_gid", ".jsdaily.org", "/");
+            clearCookie("_gat_gtag_UA_146436091_6", ".jsdaily.org", "/");
+          }
+        }
+      });
     </script>
-
   </body>
 </html>
