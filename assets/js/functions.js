@@ -111,12 +111,12 @@
 
   function chimpCallback(resp) {
     if (resp.result === "success") {
-      $(".subscribe-alert")
+      $(".subscribe-alert-2")
         .html('<h5 class="alert alert-success">' + resp.msg + "</h5>")
         .fadeIn(1000);
       //$('.subscribe-alert').delay(6000).fadeOut();
     } else if (resp.result === "error") {
-      $(".subscribe-alert")
+      $(".subscribe-alert-2")
         .html('<h5 class="alert alert-danger">' + resp.msg + "</h5>")
         .fadeIn(1000);
     }
