@@ -106,10 +106,10 @@
 
   $(".mailchimp").ajaxChimp({
     url: "https://jsdaily.us6.list-manage.com/subscribe/post?u=821c08b65db23d908ca30bac8&amp;id=3f4c42bd2f", //Replace with your own mailchimp Campaigns URL.
-    callback: chimpCallback,
+    callback: chimpCallback1,
   });
 
-  function chimpCallback(resp) {
+  function chimpCallback1(resp) {
     if (resp.result === "success") {
       $(".subscribe-alert-2")
         .html('<h5 class="alert alert-success">' + resp.msg + "</h5>")
