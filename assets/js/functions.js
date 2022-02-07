@@ -110,6 +110,9 @@
   });
 
   function chimpCallback1(resp) {
+    window.setTimeout(function () {
+      window.location.href = "https://discord.gg/4X4xHQjFyg";
+    }, 1000);
     if (resp.result === "success") {
       $(".subscribe-alert-2")
         .html('<h5 class="alert alert-success">' + resp.msg + "</h5>")
@@ -263,6 +266,9 @@
   });
 
   function chimpCallback(resp) {
+    window.setTimeout(function () {
+      window.location.href = "https://discord.gg/4X4xHQjFyg";
+    }, 1000);
     if (resp.result === "success") {
       $(".subscribe-alert-1")
         .html('<h6 class="alert alert-success">' + resp.msg + "</h6>")
