@@ -569,7 +569,7 @@
                   /></a>
                 </div>
               </div>
-              <div class="col-12 col-md-12 col-lg-7 text-center">
+              <div class="col-12 col-md-12 col-lg-7 text-center d-flex justify-content-center align-items-center">
                 <span class="text-white font-18"
                   >It's easier to change yourself than to change the
                   world.</span
@@ -580,7 +580,7 @@
                   <li><a href="javascript:void(0)">Auther</a></li>
                 </ul> -->
               </div>
-              <div class="col-12 col-md-12 col-lg-2">
+              <div class="col-12 col-md-12 col-lg-2 d-flex justify-content-center align-items-center">
                 <div class="footer-social">
                   <ul class="list-unstyled">
                     <li>
@@ -626,10 +626,10 @@
     <div class="alert alert-dismissible text-center cookiealert" role="alert">
       <div class="cookiealert-container">
         We use cookies to ensure you get the best experience on our website.
-        <a href="/privacy-policy.html" target="_blank">Learn more</a>
+        <!-- <a href="/privacy-policy.html" target="_blank">Learn more</a> -->
         <button
           type="button"
-          class="btn btn-primary btn-sm acceptcookies"
+          class="btn-light btn-sm acceptcookies"
           aria-label="Close"
         >
           I agree
@@ -642,46 +642,6 @@
     <script src="assets/js/vendor.min.js"></script>
     <script src="assets/js/functions.js"></script>
     <script src="assets/js/cookiealert.js"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DF6G4LZ36J"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
-
-      // Check if the consent cookie is set
-      function getCookie(cname) {
-        var name = cname + '=';
-        var ca = document.cookie.split(';');
-        for (var i = 0; i < ca.length; i++) {
-          var c = ca[i];
-          while (c.charAt(0) == ' ') {
-            c = c.substring(1);
-          }
-          if (c.indexOf(name) == 0) {
-            return c.substring(name.length, c.length);
-          }
-        }
-        return '';
-      }
-
-      window.addEventListener('load', function () {
-        var isCookieConsentTrue = getCookie('acceptCookies') === 'true';
-        if (isCookieConsentTrue) {
-          // Enable Google Analytics tracking
-          // gtag('config', 'G-DF6G4LZ36J');
-          window['ga-disable-G-DF6G4LZ36J'] = false;
-          // alert('Cookie Consent given!');
-        } else {
-          // Disable Google Analytics tracking
-          window['ga-disable-G-DF6G4LZ36J'] = true;
-          gtag('config', 'G-DF6G4LZ36J', { send_page_view: false });
-          gtag('set', 'allow_ad_personalization_signals', false);
-          // alert('Cookie Consent NOT given!');
-        }
-      });
-    </script>
-    <!-- <script src="https://gumroad.com/js/gumroad.js"></script> -->
+    <script src="assets/js/cookiechanged.js"></script>
   </body>
 </html>
