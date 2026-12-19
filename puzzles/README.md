@@ -1,6 +1,20 @@
 # Writing a puzzle
 
-Each puzzle is a folder here, named after what the code does. `order.json` is the order they run in, one per day. Add new ones at the end.
+Each puzzle is a folder here, named after what the code does.
+
+## Numbers
+
+`order.json` lists the folders that are on the site. The first is bug 1, the second is bug 2, and so on.
+
+**After launch, never move, remove or swap anything in `order.json`. Only add to the end.** A bug's number is in its address, in what people have shared, and in the progress saved in every player's browser. If bug 12 becomes another puzzle, old links open the wrong one and players see a result for a bug they never played. To repair a puzzle, change the files in its folder and leave its place alone.
+
+To add more bugs, add their folder names to the end of `order.json`. Nothing else has to change: the pages, the list, the sitemap, the finish screen and every "50" in the text follow the length of that file. Someone who had finished all 50 gets bug 51 on their next visit.
+
+A folder that isn't in `order.json` is held back: it's tested with the others, but nothing of it is on the site. There are 16 waiting for the next set. `invoice-export` has the same kind of bug as the code in the share image (`design/og.html`), so give one of them something else before it goes on the site.
+
+When you choose an order, put easy ones between the hard ones, and keep puzzles on the same topic a few places apart.
+
+## Files
 
 | File | What it is |
 | --- | --- |
@@ -9,7 +23,7 @@ Each puzzle is a folder here, named after what the code does. `order.json` is th
 | `puzzle.json` | The text around it. |
 | `test.mjs` | Fails on `buggy.js` with an assertion, passes on `fixed.js`. |
 
-Check one with `npm run test:puzzles -- folder-name`, or all of them with `npm run test:puzzles`.
+Check one with `npm run test:puzzles -- folder-name`, or all of them, held back ones too, with `npm run test:puzzles`.
 
 ## The code
 

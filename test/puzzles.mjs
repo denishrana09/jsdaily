@@ -1,8 +1,8 @@
 // Runs every puzzle: its test must fail on buggy.js and pass on fixed.js.
 // Also checks the parts a person gets wrong by hand, such as line numbers.
 //
-//   npm run test:puzzles              all puzzles in order.json
-//   npm run test:puzzles -- a-slug    just the ones named (listed or not)
+//   npm run test:puzzles              every puzzle, on the site or held back
+//   npm run test:puzzles -- a-slug    just the ones named 
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -19,7 +19,10 @@ const TIMEOUT = 8000;
 
 const named = process.argv.slice(2);
 const order = JSON.parse(readFileSync(new URL('order.json', ROOT), 'utf8'));
-const slugs = named.length ? named : order;
+const folders = readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+// A folder that isn't in order.json is held back for later. It must still work.
+const held = folders.filter((folder) => !order.includes(folder));
+const slugs = named.length ? named : [...order, ...held];
 
 const read = (slug, name) =>
   readFileSync(new URL(`${slug}/${name}`, ROOT), 'utf8').replace(/\r\n/g, '\n').trimEnd();
@@ -137,9 +140,7 @@ for (const slug of slugs) {
 }
 
 if (!named.length) {
-  const folders = readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-  const unlisted = folders.filter((f) => !order.includes(f));
-  if (unlisted.length) console.log(`  note  not in order.json: ${unlisted.join(', ')}`);
+  console.log(`\n  ${order.length} on the site, ${held.length} held back`);
   if (new Set(order).size !== order.length) { failed++; console.log('  FAIL  order.json lists a puzzle twice'); }
 }
 console.log(failed ? `\n  ${failed} of ${slugs.length} puzzles failed\n` : `\n  all ${slugs.length} puzzles OK\n`);
