@@ -17,7 +17,7 @@ Branch: jsdaily-v1 (local only, not pushed)
 - Let a few real developers play. The difficulty labels are a guess: the solvers were AI agents and found most puzzles easy
 
 ## Known problems
-- Not tried on a real phone or in Safari or Firefox. The checks use Chrome at phone size.
+- Not tried on a real phone or in Safari. The checks use Chrome at phone size, and one full game was played in Firefox.
 - Not deployed, so `wrangler.toml` and `public/_headers` are untested on Cloudflare.
 - `npm audit` lists 4 moderate warnings, all inside Astro's build tools. None of that code reaches visitors.
 - The puzzles run out after 65 days and then start again. Add new ones at the end of `puzzles/order.json` before that, because adding them later changes which puzzle belongs to which past day.
