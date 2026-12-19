@@ -199,7 +199,7 @@ function finish(animate = false) {
 
   const bug = rowOf(puzzle.bugLine);
   bug.classList.add(puzzle.removed.length ? 'bug' : 'found');
-  puzzle.removed.forEach((line) => rowOf(line).classList.add('bug', 'gone'));
+  puzzle.removed.forEach((line) => rowOf(line).classList.add('bug'));
   // Last first, so each new line lands below its own row.
   [...puzzle.added].reverse().forEach((line) => {
     const row = `<div class="row new"><span class="no" aria-label="Fixed line">+</span><code class="src" style="--in:${line.indent}">${line.html}</code></div>`;
@@ -208,7 +208,8 @@ function finish(animate = false) {
   });
   if (animate) {
     el.rows.querySelectorAll('.new').forEach((row) => row.classList.add('pop'));
-    reveal(bug);
+    const fix = bug.nextElementSibling;
+    reveal(fix?.matches('.new') ? fix : bug);
   }
 
   const heading = game.status === 'lost' ? 'This one got away'

@@ -163,7 +163,7 @@ main.wrap { flex: 1; padding-bottom: 56px; }
 .row.miss { background: var(--bad-soft); border-left-color: var(--bad); }
 .row.found { background: var(--good-soft); border-left-color: var(--good); }
 .row.bug { background: var(--bad-soft); border-left-color: var(--bad); }
-.row.gone .src { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 1.5px; }
+.row.bug .no { color: var(--bad); font-weight: 700; }
 .row.new { background: var(--good-soft); border-left-color: var(--good); }
 .row.new .no { color: var(--good); font-weight: 700; font-size: 15px; }
 .shake { animation: shake .32s; }

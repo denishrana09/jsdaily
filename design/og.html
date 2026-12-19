@@ -29,17 +29,17 @@
   <path d="M16 15v11" stroke="#fff" stroke-width="1.400" />
   <rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="#1b1938" stroke-width="2" />
 </svg><div>JSDaily</div></div>
-  <h1>One bug a day</h1>
+  <h1>One bug<br>a day</h1>
   <p>This JavaScript looks right. One line is wrong. Can you find it?</p>
   <div class="url">jsdaily.org</div>
 </div>
 <div class="code">
 <div class="r"><i>1</i><span class="k">const</span> picks = [];</div>
 <div class="r"><i>2</i></div>
-<div class="r"><i>3</i>team.<span class="f">forEach</span>(<span class="k">async</span> (person) <span class="k">=></span> {</div>
-<div class="r on"><i>4</i>  const day = await ask(person);</div>
+<div class="r on"><i>3</i>team.forEach(async (person) => {</div>
+<div class="r"><i>4</i><span>  <span class="k">const</span> day = <span class="k">await</span> <span class="f">ask</span>(person);</span></div>
 <div class="r"><i>5</i>  picks.<span class="f">push</span>({ person, day });</div>
 <div class="r"><i>6</i>});</div>
 <div class="r"><i>7</i></div>
-<div class="r"><i>8</i><span class="k">await</span> <span class="f">sendSummary</span>(picks);</div>
+<div class="r"><i>8</i><span><span class="k">await</span> <span class="f">sendSummary</span>(picks);</span></div>
 </div>
