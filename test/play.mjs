@@ -114,6 +114,20 @@ const shared = await text('[data-shared]');
 check('the shared text has the score and the link', shared.includes('JSDaily #1 🐛 2/3') && shared.includes('🟥🟩⬜') && shared.includes('https://jsdaily.org'), shared);
 check('and gives nothing away', !shared.includes(first.title) && !/line/i.test(shared));
 
+// A laptop screen, scrolled down, with a result taller than the window.
+await size(1366, 768);
+await go(`/${fakeDay(5)}`);
+const fifth = metaOf(4);
+await guessLine((await wrongLines(fifth, 4)).at(-1));
+await js(`(scrollTo(0, 450), 1)`);
+await guessLine(fifth.bugLine);
+await wait(700);
+check('the result heading comes into view on a laptop too', (await js(`document.querySelector('.result h2').getBoundingClientRect().top`)) >= 0);
+await reset();
+await size(1280, 860);
+await go(`/${fakeDay(1)}`);
+await guessLine(first.bugLine);
+
 /* ---------- keyboard only, dark ---------- */
 
 await theme('dark');

@@ -248,16 +248,17 @@ function finish(animate = false) {
     <p class="next" data-next></p>`;
   el.result.hidden = false;
   hideActionsIfWide();
+  el.result.querySelector('[data-share]').addEventListener('click', share);
+  drawWeek();
+  tick();
   if (animate) {
     // On a wide screen the result sits beside the code, so its heading comes first.
+    // Measured last, once the panel has its full height.
     const title = el.result.querySelector('h2');
     const fix = bug.nextElementSibling;
     const titleIsAbove = el.actions.hidden && title.getBoundingClientRect().top < 16;
     reveal(titleIsAbove ? title : fix?.matches('.new') ? fix : bug);
   }
-  el.result.querySelector('[data-share]').addEventListener('click', share);
-  drawWeek();
-  tick();
 }
 
 /** On a phone the bar stays, as a way down to the result. On a wide screen the result is in view. */
