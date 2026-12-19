@@ -1,0 +1,23 @@
+{
+  "title": "Evening class schedule",
+  "difficulty": "hard",
+  "topic": "Dates",
+  "file": "plan-classes.js",
+  "brief": "Runs on a computer at the school and plans a weekly evening course, on the same weekday and at the same time as the first class. Classes that fall in a school break are skipped, and the course runs longer to make up for them. A break starts on its `from` date and ends on its `to` date, the day the school opens again.",
+  "bugLine": 7,
+  "report": "Our spring course in Berlin starts at 18:30. From the third week on, the timetable says 19:30.",
+  "why": "A week isn't always 7 × 24 hours. When the clocks go forward, one day has only 23 hours, so adding a fixed number of milliseconds lands an hour late for every class after that.",
+  "example": {
+    "input": "Berlin, first class Tuesday 17 March 2026 at 18:30",
+    "expected": "third class on 31 March at 18:30",
+    "actual": "third class on 31 March at 19:30"
+  },
+  "fix": "Copy the first date and move it by calendar days: `start.setDate(start.getDate() + week * 7)`. `setDate` works in local time and keeps the hour the same.",
+  "notes": {
+    "1": "An hour really is always 3,600,000 milliseconds. It's the length of a day that can change.",
+    "6": "The loop counts finished classes, not weeks, so a skipped week adds one more week at the end.",
+    "9": "`to` is the day the school opens again, so `<` is right. Comparing two dates with `>=` and `<` compares their times.",
+    "10": "`continue` in a `for` loop still runs `week++`, so this can't get stuck on the same week.",
+    "13": "A class lasts a fixed number of real hours, so adding milliseconds is right here."
+  }
+}

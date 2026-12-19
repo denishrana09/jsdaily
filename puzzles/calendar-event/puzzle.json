@@ -1,0 +1,22 @@
+{
+  "title": "Booking to calendar event",
+  "difficulty": "medium",
+  "topic": "Destructuring",
+  "file": "calendar-event.js",
+  "brief": "Turns a meeting booking into an event for the Google Calendar API. The length and the room are optional columns: a meeting without them lasts 30 minutes and is online. Title and start time are always filled in.",
+  "bugLine": 5,
+  "report": "Some meetings show up in the calendar with no length at all: they start and end at 10:00. Their location is empty too.",
+  "why": "Defaults in destructuring are only used for `undefined`. An empty database column arrives as `null`, so `minutes` and `room` stay `null`. In the sum `null` counts as 0, so the meeting ends when it starts.",
+  "example": {
+    "input": "start 10:00, minutes: null, room: null",
+    "expected": "ends 10:30, location 'Online'",
+    "actual": "ends 10:00, location null"
+  },
+  "fix": "Use `??`, as in `row.minutes ?? 30` and `row.room ?? 'Online'`. It falls back for both `null` and `undefined`.",
+  "notes": {
+    "7": "`new Date()` accepts both a `Date` and a full timestamp string, so this works with whatever the database driver returns.",
+    "8": "`getTime()` is in milliseconds, and so is `minutes * MINUTE`. Adding them is safe across midnight and clock changes.",
+    "13": "`toISOString()` gives the time in UTC with a `Z` at the end, so the calendar can't mix up time zones.",
+    "15": "An empty `cancelled_at` means the meeting is still on. Any date there means it was cancelled."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Latest podcast episodes",
+  "difficulty": "medium",
+  "topic": "Shared state",
+  "file": "episodes.js",
+  "brief": "Returns the newest published episodes of a podcast, newest first. The API lists them oldest first. Each show is requested once per page load, but a failed request can be tried again. `getJson` rejects if the request fails.",
+  "bugLine": 18,
+  "report": "The episode list is right when I open a show. If I go back and open the same show again, it starts with the very first episode from 2019.",
+  "why": "`reverse()` turns the array around in place, and this array is the one kept in `requests`. The next call gets the list already reversed and turns it back to oldest first.",
+  "example": {
+    "input": "episodes 1, 2, 3, calling latestEpisodes(showId, 2) twice",
+    "expected": "second call: 3, 2",
+    "actual": "second call: 1, 2"
+  },
+  "fix": "Use `.toReversed()`, which returns a new array and leaves the stored one alone. Calling `reverse()` after `filter` also works, because `filter` makes a new array.",
+  "notes": {
+    "7": "Keeping the promise, not the result, is a good choice: two calls at the same time share one request.",
+    "8": "A failed request is forgotten, so the next call tries again. The caller still gets the error from `request` itself.",
+    "15": "Awaiting the same promise more than once is fine. You get the same array each time.",
+    "20": "The unpublished episodes are already gone by this point, so you get up to `count` published ones."
+  }
+}

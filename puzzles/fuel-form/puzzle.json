@@ -1,0 +1,23 @@
+{
+  "title": "Fuel log form",
+  "difficulty": "easy",
+  "topic": "Forms",
+  "file": "fuel-form.js",
+  "brief": "Drivers type in how many litres they put in the van. The form shows a hint and turns off the save button when that's more than the tank holds. The page has `<input name=\"litres\" type=\"number\" min=\"1\" step=\"any\" required data-tank-size=\"60\">` and a button named `save`.",
+  "bugLine": 6,
+  "report": "A driver can't save 7 litres because \"This tank only holds 60 litres.\" Someone else saved 100 litres for the same van.",
+  "why": "An input's `value` and everything in `dataset` is text, even with `type=\"number\"`. Two pieces of text are compared character by character, so `\"7\"` is more than `\"60\"` because 7 comes after 6.",
+  "example": {
+    "input": "7 litres, tank size 60",
+    "expected": "no hint, save button on",
+    "actual": "\"This tank only holds 60 litres.\""
+  },
+  "fix": "Turn both into numbers first: `Number(litres.value) > Number(litres.dataset.tankSize)`.",
+  "notes": {
+    "2": "`form.elements` finds fields and buttons by their `name`, so you can take them out like this.",
+    "9": "`data-tank-size` in HTML becomes `dataset.tankSize` in JavaScript. Text is fine here, because it's only shown.",
+    "11": "`validity.valid` is false for an empty field or a number below 1, so those can't be saved either.",
+    "14": "`input` fires on every change. `change` would wait until the driver leaves the field.",
+    "15": "This first call sets the button correctly before anyone types."
+  }
+}

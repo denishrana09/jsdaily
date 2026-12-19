@@ -1,0 +1,25 @@
+{
+  "title": "Lock an idle screen",
+  "difficulty": "medium",
+  "topic": "Event listeners",
+  "file": "idle-lock.js",
+  "brief": "Locks a shared hospital computer after some minutes with no click, key press or scroll. It returns a function that turns the lock off, for example while someone gives a talk. Locking a screen that's already locked does nothing.",
+  "bugLine": 12,
+  "alsoAccept": [
+    19
+  ],
+  "report": "I turned the lock off before my talk. I clicked to the next slide, talked about it for a while, and the screen locked anyway.",
+  "why": "`removeEventListener` only removes the exact function that was added. The page listens with a new arrow function, but `stop` asks to remove `restart`, so nothing is removed. The next click starts the timer again.",
+  "example": {
+    "input": "stop(), then one click and no activity",
+    "expected": "the screen stays open",
+    "actual": "the screen locks after the set minutes"
+  },
+  "fix": "Add the same function you remove later: pass `restart` itself to `addEventListener`.",
+  "notes": {
+    "7": "On the first call `timer` is `undefined`, and `clearTimeout` ignores that.",
+    "8": "`lockScreen` is passed without being called, and `minutes * 60_000` gives milliseconds.",
+    "14": "This starts the first countdown, so the screen also locks if nobody touches it at all.",
+    "17": "This cancels the countdown that's running at that moment, which `stop` has to do."
+  }
+}

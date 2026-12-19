@@ -1,0 +1,22 @@
+{
+  "title": "Dental payment plan",
+  "difficulty": "medium",
+  "topic": "Dates",
+  "file": "payment-plan.js",
+  "brief": "Splits the cost of a dental treatment over 3, 6 or 12 months. The first instalment is due on the day the patient picks, then there is one in each calendar month after that. Cents that don't divide evenly go on the first instalments.",
+  "bugLine": 8,
+  "report": "A patient who started on 31 January has nothing to pay in February and two instalments in March.",
+  "why": "`setMonth` changes the month but keeps the day. There is no 31 February, so JavaScript counts the extra days on into March.",
+  "example": {
+    "input": "3 months, first due 31 January 2026",
+    "expected": "31 January, 28 February, 31 March",
+    "actual": "31 January, 3 March, 31 March"
+  },
+  "fix": "After `setMonth`, check if the day has changed. If it has, `due.setDate(0)` goes back to the last day of the month before, which is the month you wanted.",
+  "notes": {
+    "3": "Rounding down is safe, because the cents it drops are counted on the next line.",
+    "4": "The remainder is always smaller than `months`, so each leftover cent gets its own instalment.",
+    "7": "This makes a new `Date` each time, so `firstDue` never changes and the instalments don't share one object.",
+    "12": "The first `leftover` instalments get one more cent, so the amounts add up to exactly `totalCents`."
+  }
+}

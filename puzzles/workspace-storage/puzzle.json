@@ -1,0 +1,25 @@
+{
+  "title": "Workspace storage",
+  "difficulty": "easy",
+  "topic": "Async reduce",
+  "file": "storage-usage.js",
+  "brief": "Works out how much of its storage limit a workspace has used, for the usage page. `getSizeMb` resolves to the size of one folder in megabytes. Archived folders don't count, and every workspace has a limit above zero.",
+  "bugLine": 8,
+  "alsoAccept": [
+    7
+  ],
+  "report": "The usage page says `NaN%` for every workspace with two or more active folders, and none of them ever get the \"over limit\" warning.",
+  "why": "An async callback always returns a promise, and `reduce` passes that promise on as the next `sum`. From the second folder on, you're adding a number to a promise, which gives text like `[object Promise]900`.",
+  "example": {
+    "input": "active folders of 300 MB and 900 MB, limit 1000 MB",
+    "expected": "usedMb: 1200, percent: 120, overLimit: true",
+    "actual": "usedMb: NaN, percent: NaN, overLimit: false"
+  },
+  "fix": "Wait for the total so far before you add to it: `(await sum) + (await getSizeMb(id))`. The `await` in front of `reduce` only waits for the last promise, not the ones in between.",
+  "notes": {
+    "5": "Active folders have no `archivedAt`, so this keeps the right ones.",
+    "9": "Starting at `0` is right. It also means a workspace with no active folders gets 0, not an error.",
+    "14": "Used divided by limit, times 100, is a percentage. The brief says the limit is never zero.",
+    "15": "Being exactly at the limit isn't over it, so `>` is right. It only fails here because `usedMb` isn't a number."
+  }
+}

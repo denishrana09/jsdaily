@@ -1,0 +1,22 @@
+{
+  "title": "Hiking route card",
+  "difficulty": "easy",
+  "topic": "Callbacks",
+  "file": "route-card.js",
+  "brief": "Makes the text for a hiking route card. The total is rounded to whole kilometres, and every other distance has one decimal. A route always has at least one leg.",
+  "bugLine": 15,
+  "report": "The distances on the cards look messy. One route lists its legs as 4 km, 6.8 km and 3.10 km.",
+  "why": "`map` calls its function with the item and also its index. `formatKm` takes that index as `decimals`, so the first leg gets 0 decimals, the second gets 1, the third gets 2, and so on.",
+  "example": {
+    "input": "legs of 4200, 6800 and 3100 metres",
+    "expected": "4.2 km, 6.8 km, 3.1 km",
+    "actual": "4 km, 6.8 km, 3.10 km"
+  },
+  "fix": "Pass on only the distance: `lengths.map((metres) => formatKm(metres))`. Then `decimals` keeps its default of 1.",
+  "notes": {
+    "4": "The sum is right, and `toFixed` both rounds and keeps a zero at the end, as in `3.0 km`.",
+    "8": "`lengthOf` takes a leg and returns its metres, so this gives a plain list of numbers.",
+    "13": "The 0 is there on purpose: the description asks for a total in whole kilometres.",
+    "14": "`Math.max` needs separate numbers, and the spread gives it those. There's always at least one leg, so the result is a real distance."
+  }
+}

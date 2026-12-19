@@ -1,0 +1,22 @@
+{
+  "title": "Suggest free doctors",
+  "difficulty": "easy",
+  "topic": "Async filter",
+  "file": "suggest-doctors.js",
+  "brief": "Suggests up to three doctors for an appointment, nearest first. They must take new patients and be free at the chosen time. `listDoctors` and `isFree` both ask the clinic's server, and `isFree` resolves to `true` or `false`.",
+  "bugLine": 8,
+  "report": "Patients are offered doctors who are fully booked at that time. The booking then fails on the next page.",
+  "why": "`filter` doesn't wait for promises. An async callback always returns a promise, a promise counts as true, and so every doctor passes, booked or not.",
+  "example": {
+    "input": "Dr. Lind (2 km, booked) and Dr. Okafor (6 km, free)",
+    "expected": "Dr. Okafor",
+    "actual": "Dr. Lind, Dr. Okafor"
+  },
+  "fix": "Get all the answers first with `await Promise.all(...)`, then filter with the plain `true` and `false` values.",
+  "notes": {
+    "6": "`listDoctors` is awaited, so `doctors` is a real list by the next line.",
+    "7": "This check needs no waiting, so a normal `filter` works. Doing it first also saves requests.",
+    "11": "Smallest distance first is nearest first. `sort` changes the list in place, but it's a new list made by `filter`.",
+    "12": "`slice` is fine when there are fewer than three doctors. It returns what there is."
+  }
+}

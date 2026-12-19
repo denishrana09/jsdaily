@@ -1,0 +1,22 @@
+{
+  "title": "Photo thumbnails",
+  "difficulty": "medium",
+  "topic": "Shared state",
+  "file": "thumbnails.js",
+  "brief": "Makes a small WebP version of an uploaded photo, stores it and returns its key. The caller can pass `options` to override any of the settings for that photo. A new thumbnail replaces an older one of the same size.",
+  "bugLine": 6,
+  "report": "Product thumbnails come out 1200 by 400 instead of square once someone has uploaded a banner. Restarting the server fixes it until the next banner.",
+  "why": "`Object.assign` writes into its first argument and returns that same object. Here that's `DEFAULTS`, so one caller's options stay in place for every call after it.",
+  "example": {
+    "input": "a banner with { width: 1200, height: 400 }, then a photo with no options",
+    "expected": "the photo is 320 by 320",
+    "actual": "the photo is 1200 by 400"
+  },
+  "fix": "Copy into a new object: `Object.assign({}, DEFAULTS, options)`, or `{ ...DEFAULTS, ...options }`. Then `DEFAULTS` never changes.",
+  "notes": {
+    "5": "`options` can be left out. `Object.assign` skips a source that is `undefined`, so it doesn't throw.",
+    "11": "With no angle, sharp's `rotate()` turns the photo upright using the orientation saved by the camera.",
+    "12": "`resize` takes a width, a height and then options, and `cover` crops the photo to fill that size.",
+    "16": "The size is part of the key, so different sizes of one photo don't overwrite each other."
+  }
+}

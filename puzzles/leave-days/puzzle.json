@@ -1,0 +1,22 @@
+{
+  "title": "Leave request check",
+  "difficulty": "easy",
+  "topic": "Dates",
+  "file": "check-leave.js",
+  "brief": "Counts how many days of leave a request uses, from the first day to the last day, both included. Weekends and public holidays are free. The request is approved if the person has enough days left.",
+  "bugLine": 9,
+  "report": "Everyone who took Christmas week off was charged 5 days of leave. 25 December is in our list of public holidays.",
+  "why": "`includes` checks if two values are the same object, not if two dates mean the same day. `day` is its own `Date` object, so it is never found in the list.",
+  "example": {
+    "input": "21 to 27 December 2026, 25 December is a holiday",
+    "expected": "used: 4",
+    "actual": "used: 5"
+  },
+  "fix": "Compare the time inside the dates: `publicHolidays.some((date) => +date === +day)`. The `+` turns a `Date` into its number of milliseconds, the same as `getTime()`.",
+  "notes": {
+    "3": "Copying the date matters, because the loop changes `day`. The request itself stays as it was.",
+    "6": "`<=` turns both dates into numbers first, so it compares them by time. The last day is included, as the description asks.",
+    "8": "`getUTCDay()` gives 0 for Sunday and 6 for Saturday.",
+    "12": "`setUTCDate` moves on to the next month when it goes past the last day, so the loop always ends."
+  }
+}

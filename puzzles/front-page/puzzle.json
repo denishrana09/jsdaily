@@ -1,0 +1,22 @@
+{
+  "title": "News front page",
+  "difficulty": "hard",
+  "topic": "Array methods",
+  "file": "front-page.js",
+  "brief": "Picks the stories for the four places on a news site's front page. Pinned stories come first, then the latest other stories fill the places that are left, newest first in both groups. If more than four are pinned, the newest four are used. Stories scheduled for later must not show.",
+  "bugLine": 11,
+  "report": "On election night we pinned four stories. The front page then listed every story we have ever published.",
+  "why": "With four pinned stories, `free` is 0. `-0` is the same as 0 here, so `slice(-free)` means \"from the start\" and returns the whole list instead of nothing.",
+  "example": {
+    "input": "4 pinned stories and 200 others",
+    "expected": "4 stories",
+    "actual": "204 stories"
+  },
+  "fix": "Handle zero on its own: `free > 0 ? others.slice(-free) : []`. A negative `slice` only works as \"the last n\" when n is at least 1.",
+  "notes": {
+    "5": "This hides stories scheduled for later. It also runs before anything is counted, so they don't take up a place.",
+    "7": "The list is oldest first, so the last four are the newest. `PLACES` is always 4, so this negative `slice` is safe.",
+    "10": "`pinned` was already cut to four at most, so this is never below 0.",
+    "13": "`reverse()` changes the array it is called on, but both are new arrays from `slice`, so the input isn't touched."
+  }
+}

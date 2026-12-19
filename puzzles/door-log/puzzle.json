@@ -1,0 +1,22 @@
+{
+  "title": "Door badge log",
+  "difficulty": "easy",
+  "topic": "this",
+  "file": "door-log.js",
+  "brief": "Reads lines from an office door reader: time, badge and door, with a tab between them. `read` returns the entries with an active badge and keeps the others in `unknown` for the security team. Each file gets its own `DoorLog`.",
+  "bugLine": 20,
+  "report": "The import stops on every file with `Cannot read properties of undefined (reading 'activeBadges')`. The list of badges we pass in is fine.",
+  "why": "`this.checkBadge` hands over the bare function, without the object it came from. `filter` then calls it with `this` set to `undefined`, so `this.activeBadges` throws.",
+  "example": {
+    "input": "active badge B-7, one line from B-7",
+    "expected": "a list with that one entry",
+    "actual": "a TypeError"
+  },
+  "fix": "Pass an arrow function: `(entry) => this.checkBadge(entry)`. An arrow function uses the `this` of `read`, and the method is called on the object again.",
+  "notes": {
+    "8": "The three parts come in the order the description gives, so each name gets the right value.",
+    "13": "`activeBadges` is made as a `Set` in the constructor, so `has` is the right way to look up a badge.",
+    "14": "Saving the entry here is how `unknown` gets filled, as the description asks.",
+    "19": "`parseLine` only needs the line it's given. `map` also sends an index, which it ignores."
+  }
+}

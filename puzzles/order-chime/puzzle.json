@@ -1,0 +1,22 @@
+{
+  "title": "New order chime",
+  "difficulty": "easy",
+  "topic": "Browser storage",
+  "file": "order-chime.js",
+  "brief": "A screen in a restaurant kitchen plays a chime for each new order. A button turns the sound on or off and shows which one it is now. The choice is remembered on that screen, and the sound is on until someone turns it off.",
+  "bugLine": 4,
+  "report": "We turn the sound off, but each time the screen is reloaded it's on again.",
+  "why": "`localStorage` only stores text, so a saved `false` comes back as `'false'`. Any text that isn't empty counts as true, so the sound is always on after a reload.",
+  "example": {
+    "input": "turn the sound off, reload the page",
+    "expected": "button says \"Sound: off\", no chime",
+    "actual": "button says \"Sound: on\", chime plays"
+  },
+  "fix": "Compare the text: `localStorage.getItem(STORAGE_KEY) !== 'false'`. You get a real boolean, and it's still `true` when nothing has been saved yet.",
+  "notes": {
+    "7": "The label shows the current state, as the description says. It's right as long as `soundOn` is a real boolean.",
+    "11": "`!` always gives a boolean, so the button works well until the next reload.",
+    "12": "Storage would turn the value into text anyway, so `String()` changes nothing. The text has to be turned back when it's read.",
+    "19": "`soundOn` is read when an order arrives, so this always uses the latest choice."
+  }
+}

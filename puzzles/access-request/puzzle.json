@@ -1,0 +1,22 @@
+{
+  "title": "Production access request",
+  "difficulty": "medium",
+  "topic": "Array methods",
+  "file": "access-request.js",
+  "brief": "Decides who gets temporary access to production. It runs when a request is opened and again after each vote. Access needs a colleague's approval, one denial refuses it, and an open question keeps it waiting. Your vote on your own request is ignored, and 8 hours is the limit.",
+  "bugLine": 10,
+  "report": "A new hire got production access the second they asked for it. Nobody on the team had even seen the request.",
+  "why": "`every()` looks for an item that fails the check. An empty list has none, so it returns `true`. A new request has no votes yet, and that counts as \"everyone approved\".",
+  "example": {
+    "input": "a new request with no votes",
+    "expected": "status: 'pending'",
+    "actual": "status: 'granted'"
+  },
+  "fix": "Check that there is at least one vote first: `votes.length > 0 && votes.every(...)`. Using `some()` alone would grant access while a question is still open.",
+  "notes": {
+    "5": "This drops the vote of the person who opened the request, so you can't approve your own.",
+    "7": "`find()` returns the first denial, or `undefined` if there is none. One denial is enough to refuse.",
+    "11": "`Math.min` is the right way round: asking for 24 hours gives you 8, and asking for 2 gives you 2.",
+    "14": "This is reached when a colleague still has an open question, which should keep the request waiting."
+  }
+}

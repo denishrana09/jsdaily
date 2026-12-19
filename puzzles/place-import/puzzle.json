@@ -1,0 +1,23 @@
+{
+  "title": "Map places import",
+  "difficulty": "hard",
+  "topic": "Streams",
+  "file": "import-places.js",
+  "brief": "Reads a large uploaded file into a map's database. `upload` is a Node stream of raw bytes, and the file is UTF-8 with one JSON object per line. Returns how many places were saved. A line that isn't valid JSON should stop the import, and it's safe to run the same file again.",
+  "bugLine": 12,
+  "report": "We imported 40,000 places in Poland. The count is right, but a few names have odd symbols in them, like `Ł��dź` for `Łódź`. The file itself looks fine.",
+  "why": "Letters like `ó` take two or more bytes in UTF-8, and a chunk can end in the middle of one. `toString` treats each chunk as complete text, so both halves of that letter turn into `�`.",
+  "example": {
+    "input": "\"Łódź\", with a chunk ending inside the \"ó\"",
+    "expected": "Łódź",
+    "actual": "Ł��dź"
+  },
+  "fix": "Use one `TextDecoder` for the whole file and pass `{ stream: true }`. It keeps an unfinished letter until the next chunk arrives. Calling `upload.setEncoding('utf8')` before the loop works too.",
+  "notes": {
+    "6": "This skips blank lines, and the empty text left over when the file ends with a line break.",
+    "7": "Each line is complete JSON by now. A bad line throws and stops the import, as the description asks.",
+    "11": "`for await` gives you the chunks in order, and waits for the body of the loop before it takes the next one.",
+    "14": "The last piece may be half a line, so it's kept and joined to the next chunk. That part is done right.",
+    "18": "The last line may have no line break after it, so it still has to be saved here."
+  }
+}

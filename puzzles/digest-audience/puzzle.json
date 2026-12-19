@@ -1,0 +1,25 @@
+{
+  "title": "Newsletter audience",
+  "difficulty": "easy",
+  "topic": "Loops",
+  "file": "digest-audience.js",
+  "brief": "Picks who gets the weekly email digest on a topic: everyone with that topic in their `topics` list. Anyone who has opted out of email is taken off the list and reported in `skipped`. Upper and lower case in an address don't matter.",
+  "bugLine": 13,
+  "alsoAccept": [
+    8
+  ],
+  "report": "Ben unsubscribed last month and still got this week's digest. Ana, just above him in the list, unsubscribed too and was left out correctly.",
+  "why": "`splice` moves every later person down one place, and then `i++` steps past the one who just moved into the gap. When two people in a row have opted out, the second is never checked.",
+  "example": {
+    "input": "subscribers Ana, Ben, Cleo, where Ana and Ben opted out",
+    "expected": "audience: Cleo",
+    "actual": "audience: Ben, Cleo"
+  },
+  "fix": "Step back after removing someone with `i -= 1`, so the same position is checked again. Looping from the end to the start also works, and so does building the list with `filter`.",
+  "notes": {
+    "2": "The opt-out list is put in lower case here, and each address is too before the lookup, so they match.",
+    "3": "`filter` returns a new array, so removing people from `audience` doesn't change `subscribers`.",
+    "4": "`topics` is a list, so `includes` looks for that exact topic, not part of a word.",
+    "9": "The address is read before anything is removed, so `skipped` gets the right one."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Transcribe a recording",
+  "difficulty": "medium",
+  "topic": "AbortController",
+  "file": "transcriber.js",
+  "brief": "Sends a voice recording (a `Blob`) to the server and returns its text. The page makes one transcriber when it loads. It runs one recording at a time and shows a Cancel button only while one is running. It only needs to know if the result is done, cancelled or failed.",
+  "bugLine": 2,
+  "report": "I cancelled one recording because I'd picked the wrong file. Now every recording I start says \"cancelled\" straight away, until I reload the page.",
+  "why": "An `AbortController` works only once: after `abort()`, its signal stays aborted for good. This one is made once and shared, so after the first cancel every new `fetch` is rejected before it starts.",
+  "example": {
+    "input": "start, cancel, then start again",
+    "expected": "{ status: 'done', text: '...' }",
+    "actual": "{ status: 'cancelled' }"
+  },
+  "fix": "Make a new `AbortController` at the beginning of every `start()`, and keep it in a `let` so `cancel` can reach the current one.",
+  "notes": {
+    "8": "A `Blob` can be the body as it is. The browser sets the content type from the blob.",
+    "9": "Passing the signal is how you make a `fetch` cancellable. The problem is which controller it comes from.",
+    "13": "This is awaited inside the `try`, so bad JSON or a late cancel ends up in the `catch`.",
+    "16": "`fetch` rejects with an `AbortError` after `abort()`, so this tells a cancel from a real failure.",
+    "21": "The arrow function keeps `abort` tied to its controller. Passing `controller.abort` by itself would throw."
+  }
+}

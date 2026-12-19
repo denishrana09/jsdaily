@@ -1,0 +1,23 @@
+{
+  "title": "Canteen menu filter",
+  "difficulty": "hard",
+  "topic": "Caching",
+  "file": "safe-dishes.js",
+  "brief": "Lists the dishes of one course that a guest can eat. `allergens` is a `Set` of the names the guest ticked. The dishes never change while the page is open, and the page only reads the list it gets back.",
+  "bugLine": 6,
+  "report": "I changed my allergy from gluten to nuts and the menu still offered me pad thai. After I reloaded the page, it was gone.",
+  "why": "`JSON.stringify` writes any `Set` as `{}`, whatever is in it. So every choice of allergens gets the same key for a course, and the cache returns the list made for the first choice.",
+  "example": {
+    "input": "main dishes without gluten, then without nuts",
+    "expected": "the second list has no pad thai",
+    "actual": "the first list again, with pad thai"
+  },
+  "fix": "Turn each `Set` into an array while making the key, so its contents become part of the text. `JSON.stringify` takes a function as its second argument that can do this.",
+  "notes": {
+    "4": "One `Map` for each memoized function is right. If it were created inside the returned function, nothing would be remembered.",
+    "7": "Checking with `has` also works when the saved result is something like `0` or `null`.",
+    "14": "This keeps only the dishes of the course that was asked for.",
+    "15": "A dish is kept only if none of its allergens are in the guest's `Set`. `has` is the right method for that.",
+    "16": "This gives a new array of titles. The page only reads it, so it's safe to hand out the same one again."
+  }
+}

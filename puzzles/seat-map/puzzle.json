@@ -1,0 +1,22 @@
+{
+  "title": "Load a seat map",
+  "difficulty": "hard",
+  "topic": "Caching promises",
+  "file": "seat-maps.js",
+  "brief": "Loads a venue's seat map for a box office app that stays open all day. There are only a few venues and their maps don't change, so each one is kept in memory, and parts of the page that ask at the same time share one request. Callers only read the map, and they show a message if loading fails.",
+  "bugLine": 18,
+  "report": "The server was down for ten seconds this morning. One venue still says \"Seat map: HTTP 502\" hours later, and pressing Retry does nothing until we reload the page.",
+  "why": "The map stores the promise before anyone knows how it ends. If the request fails, the failed promise stays there, and every later call gets the same old error without asking the server again.",
+  "example": {
+    "input": "first request gets a 502, then you call it again",
+    "expected": "a second request, then the seats",
+    "actual": "no second request, the same 502 error"
+  },
+  "fix": "Remove the entry if loading fails: `loading.catch(() => seatMaps.delete(venueId))`. The caller still gets the error, and the next call starts a new request.",
+  "notes": {
+    "5": "`fetch` doesn't reject on a 502, so this check is needed. The caller gets the error.",
+    "8": "Each section gives a list of seats, and `flatMap` joins them into one list.",
+    "15": "This returns a promise, not the finished map. Callers await it either way, so both paths work the same.",
+    "17": "There's no `await` here on purpose. Keeping the promise is what lets two calls at the same time share one request."
+  }
+}

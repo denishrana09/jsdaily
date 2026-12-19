@@ -1,0 +1,23 @@
+{
+  "title": "Parcel tracking lookup",
+  "difficulty": "medium",
+  "topic": "Fetch",
+  "file": "carrier-client.js",
+  "brief": "Asks a carrier where a parcel is, trying up to 4 times. When the carrier is busy it answers 429 and sends a `Retry-After` header with the number of seconds to wait, or no header if 1 second is enough. Any other failure should throw at once.",
+  "bugLine": 18,
+  "report": "The carrier says we ignore their limits. They ask us to wait 20 seconds, and we're back after 1 second every time.",
+  "why": "`response.headers` is a `Headers` object, not a plain object. Reading it with square brackets gives `undefined`, so the `?? 1` default is used every time.",
+  "example": {
+    "input": "a 429 response with Retry-After: 20",
+    "expected": "waits 20 seconds",
+    "actual": "waits 1 second"
+  },
+  "fix": "Read it with `response.headers.get('retry-after')`. It returns `null` when the header is missing, so the `?? 1` default still works.",
+  "notes": {
+    "8": "For the request, `fetch` does accept a plain object of headers. It's only the response that gives you a `Headers` object.",
+    "10": "Attempts 1 to 4 make exactly four tries.",
+    "12": "The body is only read for a 2xx answer, and the `return` ends the loop.",
+    "14": "Anything other than 429 throws at once, and so does the last try. That's why the loop never ends without a result or an error.",
+    "19": "The header is in seconds and `sleep` takes milliseconds, so multiplying by 1000 is right. This `setTimeout` returns a promise, so it can be awaited."
+  }
+}

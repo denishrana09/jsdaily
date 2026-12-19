@@ -1,0 +1,22 @@
+{
+  "title": "Cold store check",
+  "difficulty": "easy",
+  "topic": "Default values",
+  "file": "cold-store-check.js",
+  "brief": "Checks the newest temperature of every fridge, freezer and cooled counter in a supermarket and lists the ones that are too warm. Each unit can have its own limit, and the others use 5 °C. A unit that sent no reading is a problem too.",
+  "bugLine": 13,
+  "report": "The fish counter must never go above 0 °C. It was at 4 °C all weekend and nobody got a warning.",
+  "why": "`||` uses the fallback for every falsy value, and 0 is falsy. The fish counter's limit of 0 is thrown away and replaced with 5, so 4 °C looks fine.",
+  "example": {
+    "input": "limit 0, newest reading 4",
+    "expected": "\"Fish counter: 4 °C, the limit is 0 °C\"",
+    "actual": "no problem listed"
+  },
+  "fix": "Use `unit.limit ?? DEFAULT_LIMIT`. `??` only falls back when the value is `null` or `undefined`, so 0 is kept.",
+  "notes": {
+    "5": "If a key comes up twice, a `Map` keeps the last value. Readings are oldest first, so that is the newest one.",
+    "7": "Each callback returns an empty list or a list with one message, and `flatMap` joins them. It's a filter and a map in one.",
+    "9": "Comparing with `undefined` is right. `if (!temperature)` would treat a reading of 0 °C as missing.",
+    "14": "Exactly at the limit is still allowed. Only units above it are too warm."
+  }
+}

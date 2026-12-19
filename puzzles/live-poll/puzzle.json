@@ -1,0 +1,23 @@
+{
+  "title": "Live audience poll",
+  "difficulty": "medium",
+  "topic": "JSON",
+  "file": "live-poll.js",
+  "brief": "Runs a poll during a live talk. After each vote, everyone watching gets the new results: the total, and how many votes each option has. A person can change their mind, and then only their latest vote counts. `viewers` is the WebSocket server's own `Set` of open connections, and votes are checked before they get here.",
+  "bugLine": 11,
+  "report": "The total goes up with every vote, but the bars on the big screen stay empty.",
+  "why": "`JSON.stringify` doesn't know how to write a `Map`. It only looks at ordinary properties, and a `Map` keeps its entries somewhere else, so every `Map` becomes `{}`. There's no error.",
+  "example": {
+    "input": "one vote for \"Tea\"",
+    "expected": "\"counts\":{\"Tea\":1}",
+    "actual": "\"counts\":{}"
+  },
+  "fix": "Turn the `Map` into a plain object before it goes into the JSON: `counts: Object.fromEntries(counts)`.",
+  "notes": {
+    "5": "A `Map` is a good way to count things, and the numbers in it are right. They get lost later, on the way out.",
+    "7": "The first vote for an option finds `undefined`, and `?? 0` turns that into 0 before 1 is added.",
+    "10": "`size` is the right property for a `Map`. There's one entry per person, so this is the number of voters.",
+    "12": "`for...of` works on a `Set`, so every viewer gets the message.",
+    "16": "Setting the same key again replaces the old vote, so nobody is counted twice."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Airport search box",
+  "difficulty": "medium",
+  "topic": "Race conditions",
+  "file": "airport-search.js",
+  "brief": "As a traveller types, fills a `<select>` below the search box with the airports that match the text. It needs at least two letters and waits for a 200 ms pause before it asks the server. `searchAirports` resolves to an empty list if the request fails.",
+  "bugLine": 15,
+  "alsoAccept": [
+    14
+  ],
+  "report": "On hotel Wi-Fi I typed \"Lon\", paused, then finished \"London\". The London airports showed up, then the list changed to Long Beach and Longyearbyen.",
+  "why": "Answers don't always come back in the order you asked. If the one for `Lon` is slower than the one for `London`, it arrives last and replaces the right list with an old one.",
+  "example": {
+    "input": "search \"Lon\" (answer takes 2 s), then \"London\" (0.1 s)",
+    "expected": "airports for \"London\"",
+    "actual": "airports for \"Lon\""
+  },
+  "fix": "After the `await`, compare `query` with what's in the box now, and stop if they differ. An old answer is then dropped, however late it comes.",
+  "notes": {
+    "3": "`new Option(text, value)` is a standard way to make an `<option>`. It sets plain text, so a city name can't add HTML.",
+    "10": "One letter would match far too much. Clearing the list here is right, so old suggestions don't stay.",
+    "19": "`clearTimeout` is fine with `undefined`, so the first key press is no problem.",
+    "20": "This makes fewer requests, but it can't put the answers in order. Two searches can still overlap when one takes longer than 200 ms."
+  }
+}

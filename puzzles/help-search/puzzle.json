@@ -1,0 +1,23 @@
+{
+  "title": "Help page search",
+  "difficulty": "medium",
+  "topic": "Closures",
+  "file": "help-search.js",
+  "brief": "Shows matching help articles on every key press, from a list in memory. An empty box matches all of them. It also logs what people search for, once they've stopped typing for 800 ms, but only terms of 3 letters or more.",
+  "bugLine": 17,
+  "report": "The search statistics are full of half words. One person looking for \"print\" is counted as \"pri\", \"prin\" and \"print\".",
+  "why": "Each call to `debounce` makes a new function with its own `timer`. Here that happens on every key press, so `clearTimeout` never sees the timer from the key press before. Nothing is cancelled, and every term gets logged.",
+  "example": {
+    "input": "typing \"print\" quickly",
+    "expected": "one log entry: print",
+    "actual": "three log entries: pri, prin, print"
+  },
+  "fix": "Move the line above `addEventListener`, so it runs once. Then all key presses share one function and one `timer`.",
+  "notes": {
+    "4": "`timer` sits outside the returned function, so it's kept from one call of that function to the next.",
+    "7": "This waits for `wait` ms and then passes the newest arguments on. `debounce` itself is fine.",
+    "13": "Leaving out terms of 1 or 2 letters is what the description asks for.",
+    "19": "The list should change on every key press, so it's right that this doesn't wait.",
+    "20": "It's right to call this on every key press. Waiting for the typing to stop is the job of the function it calls."
+  }
+}

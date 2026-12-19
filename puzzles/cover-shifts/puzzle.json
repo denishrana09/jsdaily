@@ -1,0 +1,22 @@
+{
+  "title": "Cover for an absence",
+  "difficulty": "medium",
+  "topic": "Copying objects",
+  "file": "cover-absence.js",
+  "brief": "When a nurse is away, this proposes a new roster that gives their shifts to a substitute. Any shift that overlaps the absence is handed over, even if only partly. The substitute is already known to be free, and the current roster must stay as it is until someone approves the proposal.",
+  "bugLine": 3,
+  "report": "Mia is off sick all week. The proposed roster still has her on every shift, and there's no error anywhere.",
+  "why": "JSON has no date type, so the copy holds strings like `\"2026-03-03T08:00:00.000Z\"` where the roster had dates. Comparing such a string with a `Date` turns it into `NaN`, and `<` and `>` are always false with `NaN`. No shift ever counts as overlapping.",
+  "example": {
+    "input": "Mia works on 3 March and is away 2 to 8 March, Leo covers",
+    "expected": "the shift on 3 March goes to Leo",
+    "actual": "the shift on 3 March stays with Mia"
+  },
+  "fix": "Use `structuredClone(roster)`. It copies nested objects too, and a `Date` stays a `Date`.",
+  "notes": {
+    "4": "This sets the status on the copy, so the current roster keeps its own.",
+    "7": "Skipping other nurses' shifts is right. The shifts still stay in the proposal.",
+    "9": "This is the standard overlap check, and `<` and `>` compare two `Date` objects correctly by time.",
+    "11": "It reads the name from `absence`, so changing `shift.nurse` on the line above doesn't affect it."
+  }
+}

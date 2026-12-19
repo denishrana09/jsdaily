@@ -1,0 +1,22 @@
+{
+  "title": "Conference speaker list",
+  "difficulty": "easy",
+  "topic": "Object equality",
+  "file": "speakers.js",
+  "brief": "Loads the people for a conference's speakers page, in order of name. Each person should appear once, and cancelled sessions don't count. The API returns all sessions at once, and every session has a list of speakers with an `id`, `name` and `company`.",
+  "bugLine": 12,
+  "report": "Maya Okafor gives a talk and a workshop, and she is on the speakers page twice.",
+  "why": "A `Set` compares objects by identity, not by what is in them. `response.json()` makes a new object each time a speaker appears, so two copies of the same person are never equal and both stay.",
+  "example": {
+    "input": "2 sessions, both with speaker 7",
+    "expected": "1 speaker",
+    "actual": "2 speakers, the same person twice"
+  },
+  "fix": "Compare something simple, like the `id`. A `Map` with the `id` as its key keeps one object per person, and `.values()` gives you the list.",
+  "notes": {
+    "3": "`fetch` doesn't reject on a 404 or 500, so this check is needed.",
+    "7": "`json()` returns a promise and it is awaited, so `sessions` is a real array.",
+    "10": "`flatMap` joins the speakers of all sessions into one flat list, which is what the next step needs.",
+    "13": "`localeCompare` is the right way to sort names. `sort` works in place, but `unique` is a new array."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Support ticket heatmap",
+  "difficulty": "easy",
+  "topic": "Arrays",
+  "file": "ticket-heatmap.js",
+  "brief": "Shows when support is busiest. It counts tickets for each weekday and hour, then scales the counts so the busiest hour is 1 and an hour with no tickets is 0. `openedAt` is an ISO timestamp like `2026-03-02T09:15:00Z`.",
+  "bugLine": 3,
+  "report": "All seven rows of the heatmap look the same. Monday's 9 o'clock rush shows up on Sunday too, when we're closed.",
+  "why": "`fill` doesn't copy the value you give it. All seven rows are the same inner array, so a ticket counted on Monday is counted on every day.",
+  "example": {
+    "input": "one ticket, Monday 2 March 2026 at 09:15 UTC",
+    "expected": "only Monday at 9 is 1",
+    "actual": "all seven days are 1 at 9"
+  },
+  "fix": "Make a new array for each row: `Array.from({ length: 7 }, () => Array(24).fill(0))`. The function runs once per row, so no two rows are the same array.",
+  "notes": {
+    "6": "The `Z` at the end makes this an exact moment in UTC, so it's read the same way on every machine.",
+    "7": "`getUTCDay()` is 0 for Sunday to 6 for Saturday and `getUTCHours()` is 0 to 23, so both fit the grid.",
+    "10": "`flat()` gives one list of 168 numbers, which is a fine size to spread into `Math.max`.",
+    "13": "With no tickets at all, this check avoids dividing 0 by 0 and returning `NaN`."
+  }
+}

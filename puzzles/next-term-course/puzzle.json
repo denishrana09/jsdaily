@@ -1,0 +1,25 @@
+{
+  "title": "Course for next term",
+  "difficulty": "medium",
+  "topic": "Copying objects",
+  "file": "course-terms.js",
+  "brief": "Prepares next term's run of a course while this term's is still going. The new one is a draft with no students, no recordings and a new start date. A term can set its own price, and everything else carries over.",
+  "bugLine": 13,
+  "alsoAccept": [
+    5
+  ],
+  "report": "As soon as I prepared the autumn course, the spring course that's already running showed the autumn start date too.",
+  "why": "`...course` copies only the top level, so `next.schedule` and `course.schedule` are the same object. Setting `startsOn` through one changes both.",
+  "example": {
+    "input": "a course starting '2026-01-12', term.startsOn '2026-09-07'",
+    "expected": "the old course still starts '2026-01-12'",
+    "actual": "both courses start '2026-09-07'"
+  },
+  "fix": "Give the new course its own schedule: `next.schedule = { ...course.schedule, startsOn: term.startsOn }`. Starting from `structuredClone(course)` instead of `...course` works too.",
+  "notes": {
+    "6": "It comes after `...course`, so the new id replaces the old one. The order matters, and it's right.",
+    "9": "This puts a new empty array on the new course. The old course keeps its own list.",
+    "12": "`price` sits at the top level of the copy, so setting it doesn't touch the old course. `??` also keeps a price of 0.",
+    "14": "`map` builds a new array, and each lesson gets its own copy before the recording is cleared."
+  }
+}

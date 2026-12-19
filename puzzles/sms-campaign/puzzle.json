@@ -1,0 +1,23 @@
+{
+  "title": "Send a text campaign",
+  "difficulty": "hard",
+  "topic": "Lost updates",
+  "file": "sms-campaign.js",
+  "brief": "Texts every contact who opted in, 50 at a time, because the gateway allows no more than that at once. `sendSms` resolves to the number of parts billed for that message, since long texts are split. It retries by itself; if it still fails, no new batch should start and the caller gets the error.",
+  "bugLine": 14,
+  "report": "We texted 2,400 people and the gateway billed us for 4,800 parts. Our own report says 96.",
+  "why": "`parts += await ...` reads `parts` first and only then waits. All the sends in a batch start from the same old value, so each one overwrites the others and only the last one counts.",
+  "example": {
+    "input": "3 contacts, 2 parts each",
+    "expected": "{ sent: 3, parts: 6 }",
+    "actual": "{ sent: 3, parts: 2 }"
+  },
+  "fix": "Wait first, then add: put the result in a variable and do `parts += billed` on the next line. With no `await` in the middle, nothing else can run between reading and writing `parts`.",
+  "notes": {
+    "6": "Only contacts who opted in get a text, which is what the brief asks for.",
+    "9": "Going up by the batch size until the end covers everyone, including a last batch with fewer than 50.",
+    "10": "`slice` leaves out its end index, so batches don't overlap. Going past the end of the list is fine.",
+    "12": "`Promise.all` waits for the whole batch. If one send fails it rejects, so the loop stops and the caller gets the error.",
+    "19": "If any send had failed, the function would have thrown before this line, so the count is right."
+  }
+}

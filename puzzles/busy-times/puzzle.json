@@ -1,0 +1,22 @@
+{
+  "title": "Busy times in a calendar",
+  "difficulty": "medium",
+  "topic": "Sorting",
+  "file": "busy-times.js",
+  "brief": "Turns one person's meetings for a day into the blocks shown as busy. The meetings come in the order they were created. Ones that overlap or touch are joined into one block, and declined ones don't count.",
+  "bugLine": 5,
+  "report": "I have a meeting from 14:00 to 15:00 and another from 9:00 to 10:00. My calendar shows one busy block, from 14:00 to 15:00, so people book me at 9:00.",
+  "why": "A compare function has to return a negative number when `a` comes first. This one returns `true` or `false`, which count as 1 and 0, so it never says that `a` comes first. In Node and Chrome the list keeps its old order.",
+  "example": {
+    "input": "14:00 to 15:00, then 9:00 to 10:00",
+    "expected": "two blocks: 9:00 to 10:00, 14:00 to 15:00",
+    "actual": "one block: 14:00 to 15:00"
+  },
+  "fix": "Subtract: `a.start - b.start`. That is negative, zero or positive, which is what `sort` needs.",
+  "notes": {
+    "4": "`filter` returns a new array, so the `sort` after it doesn't change the caller's list.",
+    "11": "With the meetings in order, you only need to look at the last block. `<=` also joins meetings that touch, as the description asks.",
+    "12": "A short meeting can sit inside a longer one, so keeping the later `end` is right.",
+    "14": "This pushes a new object, so changing `last.end` later doesn't change the meeting itself."
+  }
+}
