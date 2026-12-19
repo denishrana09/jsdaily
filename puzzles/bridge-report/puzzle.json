@@ -1,0 +1,23 @@
+{
+  "title": "Bridge movement report",
+  "difficulty": "hard",
+  "topic": "Large arrays",
+  "file": "bridge-report.js",
+  "brief": "A nightly Node job that reports how far a bridge moved the day before, hour by hour in UTC: the biggest movement, and the seconds it was more than 12 mm from rest. The sensor takes 200 readings a second, so `readings` holds 720,000 numbers for each hour, and `restMm` is the position with no traffic. `readHour` resolves to `null` if the sensor was off, and that hour is left out. Files are read one at a time to save memory, and if one can't be read, the job should fail.",
+  "bugLine": 15,
+  "report": "The report was perfect with the short sample files I tested with. Since we connected it to the real bridge, the job has crashed every night and we haven't had a single report.",
+  "why": "`Math.max(...moves)` passes every number as its own argument, and arguments have to fit on the call stack. There's no room for 720,000 of them, so it throws a `RangeError`. With a few thousand it works, so a small test doesn't show it.",
+  "example": {
+    "input": "one hour with 720,000 readings",
+    "expected": "a report with the peak",
+    "actual": "RangeError: Maximum call stack size exceeded"
+  },
+  "fix": "Go through the array instead of spreading it: `moves.reduce((max, mm) => Math.max(max, mm), 0)`. Each call gets only two numbers to compare, so the size doesn't matter. A plain loop works too.",
+  "notes": {
+    "10": "Reading one file after another is slower, but it keeps only one hour of readings in memory, as the brief asks.",
+    "11": "`continue` skips only this hour, and the loop goes on with the next one.",
+    "13": "The bridge can move both ways, so the distance from rest must lose its sign. `map` has no problem with an array this long.",
+    "16": "Each reading stands for 1/200 of a second, so dividing the count by 200 gives seconds.",
+    "19": "This spreads one number per hour, so 24 at most. The `0` covers a day when the sensor was off the whole time."
+  }
+}

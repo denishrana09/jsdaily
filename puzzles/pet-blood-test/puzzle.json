@@ -1,0 +1,26 @@
+{
+  "title": "Pet blood test results",
+  "difficulty": "medium",
+  "topic": "Response bodies",
+  "file": "lab-client.js",
+  "brief": "Asks an outside lab for a pet's blood test and returns the values outside the normal range, which runs from `low` to `high`, both included. The lab answers 404 until the test is done, and then this returns `null`. After any other failure, or 10 seconds without a result, it throws and the vet can try again. Support wants the lab's full answers in the debug log.",
+  "bugLine": 10,
+  "alsoAccept": [
+    19
+  ],
+  "report": "While a blood test is still running, the page says \"not ready yet\", as it should. Once the lab is done, I only ever get an error. The debug log has all the values, though.",
+  "why": "A response body can be read only once. `response.text()` already used it up for the log, so `response.json()` throws a `TypeError`. A 404 still works because nothing reads its body a second time.",
+  "example": {
+    "input": "a finished test with one high value",
+    "expected": "a list with that value",
+    "actual": "TypeError: the body was already read"
+  },
+  "fix": "Read a copy for the log: `await response.clone().text()`. The body of `response` itself is then still there for `response.json()`.",
+  "notes": {
+    "8": "After 10 seconds this makes `fetch` reject, and the error goes up to the caller. It also covers the time it takes to read the body.",
+    "11": "Passing on the whole response lets the caller look at the status, which it needs to tell a 404 from a real failure.",
+    "15": "`encodeURIComponent` keeps a sample number with a `/` or a `?` in one piece.",
+    "16": "The brief says a 404 means the test isn't done. `null` is also different from an empty list, which means every value is normal.",
+    "20": "This keeps what is below `low` or above `high`. A value exactly on a limit is still normal, so it's left out."
+  }
+}

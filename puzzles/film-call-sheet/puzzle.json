@@ -1,0 +1,26 @@
+{
+  "title": "Film call sheet",
+  "difficulty": "hard",
+  "topic": "Object key order",
+  "file": "call-sheet.js",
+  "brief": "Makes the call sheet for one day of filming: the scenes in the order they'll be filmed, each with its start time, number of shots and actors. `scene` is the scene's number in the script, like 42, and `startsAt` is a `Date`. The crew finishes one scene before starting the next, and `cast` is a `Map` with the name of every actor by id.",
+  "bugLine": 5,
+  "alsoAccept": [
+    7
+  ],
+  "report": "We film scene 42 at 8:00 and scene 7 after lunch, but the call sheet puts scene 7 at the top. The times next to the scenes are right.",
+  "why": "An object doesn't keep number-like keys in the order you add them. Keys like `7` and `42` always come first, from low to high. So `Object.groupBy` gets the shots in filming order, but the scenes come out in script order.",
+  "example": {
+    "input": "scene 42 at 8:00, scene 7 at 13:00",
+    "expected": "Scene 42, Scene 7",
+    "actual": "Scene 7, Scene 42"
+  },
+  "fix": "Use `Map.groupBy` and loop over `[...byScene]`. A `Map` keeps its keys in the order they were added, whatever they look like. Sorting the finished list by `startsAt` works too.",
+  "notes": {
+    "3": "Shots that were cut won't be filmed, so they don't belong on the sheet.",
+    "4": "Subtracting two dates gives the difference in milliseconds, so this sorts by time. `filter` already made a new array, so the caller's list keeps its order.",
+    "8": "`flatMap` puts the ids of all shots in one list, and the `Set` keeps each actor once.",
+    "11": "The object turned the scene number into text, but it only goes into a title here.",
+    "12": "Grouping keeps the order inside each group, so the first shot is the earliest one."
+  }
+}

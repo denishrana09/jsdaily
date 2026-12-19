@@ -1,0 +1,26 @@
+{
+  "title": "Print sample labels",
+  "difficulty": "medium",
+  "topic": "Overlapping timers",
+  "file": "label-printing.js",
+  "brief": "Runs all day on one computer in a blood lab and prints a label for every new sample. The printer needs about a second for each. Samples are registered in batches of around 30, and each one must get exactly one label. If the printer runs out of paper, `print` rejects, and a later round carries on with the samples that are left. The database is on the same computer and is always available.",
+  "bugLine": 18,
+  "alsoAccept": [
+    4
+  ],
+  "report": "When a batch of 30 samples comes in, we get a pile of extra labels. The first few are fine, then the same codes come out again and again.",
+  "why": "`setInterval` doesn't wait for the promise that `printNewLabels` returns. A batch of 30 takes about 30 seconds, but a new round starts every 10. Each new round finds the samples that the earlier one hasn't reached yet and prints them too.",
+  "example": {
+    "input": "30 new samples, 1 second per label",
+    "expected": "30 labels, one for each sample",
+    "actual": "more than 60 labels, many samples get several"
+  },
+  "fix": "Start the 10 second timer only when a round has finished, with `setTimeout` instead of `setInterval`. Then there's never more than one round at a time, however long it takes.",
+  "notes": {
+    "6": "This asks for the samples that aren't marked as printed, so it also finds the ones left over after a paper problem.",
+    "8": "The `await` makes the loop wait for each label before it goes on to the next.",
+    "9": "Marking comes after printing on purpose. If it came first, a sample would never get its label when the paper runs out.",
+    "12": "The round ends here, as the brief says, and the samples that are left stay unmarked for later. Catching every error also keeps the program running.",
+    "17": "The first round starts at once instead of after 10 seconds. It's fine without `await`, because `printNewLabels` catches its own errors."
+  }
+}

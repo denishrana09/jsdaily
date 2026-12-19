@@ -1,0 +1,22 @@
+{
+  "title": "Trade register lookup",
+  "difficulty": "easy",
+  "topic": "URL encoding",
+  "file": "trade-register.js",
+  "brief": "Finds a company in the trade register, so that a new business customer can pick it on a sign-up form. The register's server does the matching. The form shows up to 20 active companies, and nothing until at least 3 characters are typed. If the register can't be reached or answers with an error, the form catches that and asks the customer to type in the details.",
+  "bugLine": 8,
+  "report": "I typed \"Smith & Sons\" and got Smith Bakery, Smith Motors and a lot of other Smiths. Our company is in the register, but it isn't in the list.",
+  "why": "In a query string, `&` starts the next parameter. The register gets the name `Smith ` and a second parameter called ` Sons`, so it searches for every Smith.",
+  "example": {
+    "input": "findCompanies('Smith & Sons')",
+    "expected": "the register searches for \"Smith & Sons\"",
+    "actual": "the register searches for \"Smith \""
+  },
+  "fix": "Put the name in the URL with `encodeURIComponent(name)`. It turns `&` into `%26`, which the server reads as a plain character. Building the query with `URLSearchParams` works too.",
+  "notes": {
+    "2": "This text is fixed and holds two real parameters, so its `&` is meant to separate them.",
+    "6": "The brief asks for at least 3 characters. An empty list is a fine answer for the form.",
+    "12": "`fetch` doesn't reject when the server answers with an error status, so this check is needed.",
+    "17": "The register sends more fields than the form needs. This keeps the number to save and a text to show."
+  }
+}

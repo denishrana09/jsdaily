@@ -5,12 +5,14 @@ Branch: jsdaily-v1 (local only, not pushed)
 
 ## Done
 - Playable site: today, archive, about, 404, share, streak, countdown, light and dark
-- 41 puzzles, each solved correctly by 2 blind solvers, all playable in the built site
+- 65 puzzles in order. Each has a test, and 2 fresh agents each solved it without the answer (130 of 130 right)
 - Tests for dates, streaks and grading, plus browser checks at phone and desktop sizes
+- A fresh clone installs, builds and passes every check (tried with the first 41 puzzles)
 
 ## Next
-- A second set of 24 is being written (started 15:50)
-- Then: blind-solve that set, keep the best, aim for about 60
+- Fact-check every explanation by running the code
+- Play the site as a first-time visitor and fix what feels off
 
 ## Known problems
-- None yet
+- The puzzles run out after 65 days and then start again. Add new ones at the end of `puzzles/order.json` before that, because adding them later changes which puzzle belongs to which past day.
+- Anyone who looks in the browser's network tab can find the answers. See QUESTIONS.md.

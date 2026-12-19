@@ -1,0 +1,24 @@
+{
+  "title": "Bus stop screen update",
+  "difficulty": "medium",
+  "topic": "Promise helpers",
+  "file": "download-update.js",
+  "brief": "Downloads a software update for the screens at bus stops. To save time it asks every mirror at once, since one may be slow, down for repairs or still have last week's file. `file` comes from a signed release list, and the download should fail only if no mirror delivers a good copy within a minute.",
+  "bugLine": 16,
+  "report": "One of our three mirrors was down for repairs last night, and not a single screen got the update. The other two were working fine.",
+  "why": "`Promise.race` settles with whichever promise finishes first, even if that one failed. A mirror that's down often answers with an error in milliseconds, long before another one has sent the whole file. That error then ends the download.",
+  "example": {
+    "input": "mirror A: 503 after 20 ms, mirror B: good file after 200 ms",
+    "expected": "the file from mirror B",
+    "actual": "throws mirror A's 503 error"
+  },
+  "fix": "Use `Promise.any`. It skips the failures and resolves with the first success, and it rejects only when every mirror has failed.",
+  "notes": {
+    "4": "`fetch` stops when the signal aborts, and that also stops a download that's already under way.",
+    "5": "`fetch` doesn't reject for a 404 or 503, so this check is needed. An error page must not count as a file.",
+    "8": "The hash shows if a mirror sent last week's file or a damaged one. Throwing keeps that copy from being used.",
+    "14": "`AbortSignal.any` aborts as soon as one of its signals does. So the downloads stop after a minute, or earlier when `job` is aborted.",
+    "17": "Calling `fetchFrom` inside `map` starts all the downloads at the same time, which is what the brief asks for.",
+    "20": "`return await` means this runs only after the result is in, so it stops the downloads that are no longer needed."
+  }
+}

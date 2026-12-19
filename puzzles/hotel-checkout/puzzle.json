@@ -1,0 +1,25 @@
+{
+  "title": "Hotel check-out",
+  "difficulty": "medium",
+  "topic": "Decimal numbers",
+  "file": "check-out.js",
+  "brief": "Decides at a hotel's front desk if a guest can check out. Guests can split the bill over several payments, and only `captured` ones count. A refund is an entry of its own, with a positive amount. Anything paid above the total is a tip, and a guest whose company gets an invoice can always leave. All amounts are numbers in euros.",
+  "bugLine": 15,
+  "alsoAccept": [
+    13
+  ],
+  "report": "Three friends split their bill evenly and all three cards went through. The screen says \"€0.00 left to pay\" and won't let me check them out.",
+  "why": "Most decimal amounts can't be stored exactly, so adding them can give a result that's a tiny bit off. Here `70.1 + 70.1 + 70.1` is `210.29999999999998`, which is less than `210.3`.",
+  "example": {
+    "input": "a bill of 210.30, paid as 70.10 three times",
+    "expected": "Paid in full",
+    "actual": "€0.00 left to pay"
+  },
+  "fix": "Compare whole cents: round both sides with `Math.round(amount * 100)` first. Adding the payments up in cents works too.",
+  "notes": {
+    "7": "The brief says a guest whose company gets an invoice can always leave, so no payment is needed here.",
+    "12": "Declined and cancelled payments must not count. The brief names `captured` as the only status that does.",
+    "16": "`euros.format` rounds to the cent, so the tiny error doesn't matter when you only show the amount.",
+    "19": "Paying more than the total also ends up here, which is right because the rest is a tip."
+  }
+}

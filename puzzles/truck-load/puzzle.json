@@ -1,0 +1,23 @@
+{
+  "title": "Truck load check",
+  "difficulty": "medium",
+  "topic": "Reduce",
+  "file": "truck-load.js",
+  "brief": "Checks if an order fits in one truck. Each product in `goods` has the number of `pallets`, and the `kg` and `m3` of one pallet. Pallets can't be stacked, so each needs its own place on the floor. `limit` names what fills up first: weight, volume or floor. An order always has at least one product.",
+  "bugLine": 8,
+  "report": "The police stopped our truck because it was far too heavy. Our tool had said the load was 9,400 kg, but the scale showed 28,400 kg of goods.",
+  "why": "Without a starting value, `reduce` uses the first product itself as `sum` and starts adding at the second. So the first product counts as a single pallet, however many there are. The result still looks like a normal weight.",
+  "example": {
+    "input": "20 pallets of 1,000 kg, then 12 of 700 kg",
+    "expected": "kg: 28400",
+    "actual": "kg: 9400"
+  },
+  "fix": "Give `reduce` a starting value: `goods.reduce(addGoods, { kg: 0, m3: 0 })`. Then the first product goes through `addGoods` like all the others.",
+  "notes": {
+    "2": "This is right: the weight of one pallet times the number of pallets, added to the sum so far.",
+    "7": "This `reduce` has no starting value either, but here it's fine. The list holds plain numbers, so the first number is a correct sum to start from.",
+    "13": "Pallets can't be stacked, so counting the places on the floor is enough.",
+    "15": "This sorts the three shares from high to low and takes the name and value of the first one.",
+    "17": "A truck that's exactly full is still allowed, so `<=` is right. If the highest share is fine, the other two are as well."
+  }
+}

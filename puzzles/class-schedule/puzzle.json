@@ -1,6 +1,6 @@
 {
   "title": "Evening class schedule",
-  "difficulty": "hard",
+  "difficulty": "medium",
   "topic": "Dates",
   "file": "plan-classes.js",
   "brief": "Runs on a computer at the school and plans a weekly evening course, on the same weekday and at the same time as the first class. Classes that fall in a school break are skipped, and the course runs longer to make up for them. A break starts on its `from` date and ends on its `to` date, the day the school opens again.",

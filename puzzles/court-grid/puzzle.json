@@ -1,0 +1,25 @@
+{
+  "title": "Tennis court grid",
+  "difficulty": "medium",
+  "topic": "Iterators",
+  "file": "booking-grid.js",
+  "brief": "Builds one day's booking page for a tennis club: every court with its 45-minute slots, and which of them are free. `opens` and `closes` are minutes after midnight, and the last slot must end by closing time. `bookings` has only that day's bookings, each for one slot, with a `time` like `09:45`.",
+  "bugLine": 12,
+  "alsoAccept": [
+    16
+  ],
+  "report": "Court 1 looks fine on the booking page. Courts 2 to 6 have a name and nothing under it, so nobody can book them.",
+  "why": "`slotTimes` is a generator, and what it returns can be read only once. The first court reads all the times. For every other court nothing is left, so `Array.from` gives an empty array.",
+  "example": {
+    "input": "2 courts, open 09:00 to 10:30, no bookings",
+    "expected": "2 slots for each court",
+    "actual": "2 slots for court 1, none for court 2"
+  },
+  "fix": "Put the times in an array first: `[...slotTimes(opens, closes)]`. An array can be read as many times as you like. Calling `slotTimes` again for each court works too.",
+  "notes": {
+    "4": "A slot is added only if it ends by closing time. `<=` is right, because ending exactly at closing time is fine.",
+    "5": "`padStart` turns `9` into `09`, the same form as the times in `bookings`.",
+    "11": "The court and the time together make the key, and there's a space between them. Line 18 builds it the same way.",
+    "18": "`taken` is a `Set`, so `has` can be asked any number of times. A slot that's taken isn't free, so the `!` is right."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Museum sign-in redirect",
+  "difficulty": "medium",
+  "topic": "Security",
+  "file": "finish-sign-in.js",
+  "brief": "Runs after a museum member has entered the right email and password. It sends them back to the page in the `returnTo` query parameter, which can be a full address or only a path. It may be any `https` page on the museum's domain or its subdomains, such as the shop or events site, and anything else leads to the account page. One sign-in works on all those sites until the browser is closed, and `sessionId` is a random token made of letters and digits.",
+  "bugLine": 8,
+  "report": "A member clicked a link in an email and signed in on our real site. The next page looked like ours and asked for the password again, but it wasn't ours.",
+  "why": "`endsWith` only compares text, so `my-citymuseum.example` passes too. That's a different domain, and anyone could register it. A link to the real sign-in page can then send members on to a fake one.",
+  "example": {
+    "input": "returnTo 'https://my-citymuseum.example/'",
+    "expected": "goes to the account page",
+    "actual": "goes to https://my-citymuseum.example/"
+  },
+  "fix": "Compare whole parts of the name by putting a dot in front of both sides. Then the domain itself and its real subdomains pass, and `my-citymuseum.example` doesn't.",
+  "notes": {
+    "5": "With no `returnTo`, or one that isn't a valid address, the member goes to the account page. `canParse` gets the same base as `new URL`, so line 7 can't throw.",
+    "7": "The second argument is only used when `returnTo` isn't a full address. A path like `/tickets` becomes a page on the main site.",
+    "9": "Checking the protocol after parsing is safe, and it stops addresses like `javascript:` and plain `http:`.",
+    "15": "With `Domain`, the browser also sends the cookie to subdomains. The brief wants one sign-in for all the museum's sites.",
+    "16": "Scripts can't read the cookie, and it only travels over HTTPS. With no expiry date, it lasts until the browser is closed.",
+    "20": "303 tells the browser to load the next page with GET, which is right after a sign-in form was posted."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Start a bike repair",
+  "difficulty": "medium",
+  "topic": "Transactions",
+  "file": "start-repair.js",
+  "brief": "A bike shop starts a repair by taking all its parts from stock, or none of them if one runs short. `pool` comes from `pg`, the PostgreSQL client. The shop counter also calls `takePart(id, qty)` to sell a single part. Each repair is started once, and its parts are listed once each, sorted by `id`. If the database connection is lost, any error will do.",
+  "bugLine": 12,
+  "report": "A repair couldn't start because we were out of chains. We tried again every morning, and now the computer says we have no brake pads either. The box is full.",
+  "why": "`takePart` gets no `client`, so it uses `pool`, which runs the query on another connection. That query isn't part of the transaction and is saved at once. When a later part runs short, `ROLLBACK` can't bring it back.",
+  "example": {
+    "input": "a repair needs 2 brake pads (10 in stock) and 1 chain (0 in stock)",
+    "expected": "an error, still 10 brake pads",
+    "actual": "an error, but 8 brake pads"
+  },
+  "fix": "Pass the connection along: `takePart(id, qty, client)`. The query is then part of the transaction, and `ROLLBACK` undoes it.",
+  "notes": {
+    "3": "Checking and taking happen in one statement, so two sales at the same moment can't push the stock below zero.",
+    "5": "The brief says the counter calls this with two arguments, and a single sale needs no transaction. Going through `pool` is right there.",
+    "13": "If the part is short, the `UPDATE` matches no row and `rowCount` is 0. Throwing here jumps to the `ROLLBACK`.",
+    "18": "`ROLLBACK` undoes everything that ran on `client` since `BEGIN`. Then the error goes on to the caller.",
+    "21": "`finally` runs after success and after an error, so the connection always goes back to the pool."
+  }
+}

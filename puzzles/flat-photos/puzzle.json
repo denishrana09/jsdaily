@@ -1,0 +1,22 @@
+{
+  "title": "Photos of a flat",
+  "difficulty": "easy",
+  "topic": "Remainders",
+  "file": "photo-viewer.js",
+  "brief": "Shows the photos of a flat for rent, one at a time, with a button for the next photo and one for the previous. The photos go round in a circle, in both directions. It's set up once per page, and every flat has at least one photo.",
+  "bugLine": 18,
+  "report": "When I open a flat and press \"previous\" first, nothing happens. Once I've moved forward, it works.",
+  "why": "In JavaScript, `%` keeps the sign of the number on its left, so `-1 % 5` is `-1` and not `4`. `photos[-1]` is `undefined`, and reading `url` from it throws an error.",
+  "example": {
+    "input": "5 photos, press \"previous\" on the first one",
+    "expected": "5 of 5",
+    "actual": "an error, and it stays on 1 of 5"
+  },
+  "fix": "Add the length before taking the remainder: `(current - 1 + photos.length) % photos.length`. The number is then never below zero.",
+  "notes": {
+    "4": "This starts at the first photo, the same one that `show(0)` puts on the page.",
+    "10": "Positions count from 0 but people count from 1, so adding 1 is right here.",
+    "11": "`current` is kept outside `show`, so both buttons always start from the photo on the page.",
+    "15": "After the last photo, `%` brings this back to 0, so going forward works all the way round."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Library loan check",
+  "difficulty": "easy",
+  "topic": "Array methods",
+  "file": "loan-check.js",
+  "brief": "Says why a library member can't borrow another book, or returns `null` if they can. If more than one rule applies, the first in the list is shown. A member can have 12 books at home and owe up to €10, and a card and a loan are both still fine on their last day. Dates are text like `2026-03-04`.",
+  "bugLine": 12,
+  "alsoAccept": [
+    13
+  ],
+  "report": "A man with a card that expired last year just borrowed three books. The desk screen never stops anyone any more.",
+  "why": "`return message` only ends the small function you gave to `forEach`, and `forEach` ignores what it returns. So `loanProblem` always goes on to `return null`, and every member may borrow.",
+  "example": {
+    "input": "a card valid until 2025-11-30, on 2026-03-04",
+    "expected": "\"Card has expired\"",
+    "actual": "null"
+  },
+  "fix": "Use a `for...of` loop. There's no inner function then, so `return message` leaves `loanProblem` with the first reason found.",
+  "notes": {
+    "5": "Text like `2026-03-04` sorts the same way as the dates do, so `<` is right. A card that ends today still works.",
+    "6": "Someone with 12 books at home can't take a 13th, so `>=` is right.",
+    "7": "`some` is true as soon as one loan is late, and false when there are no loans.",
+    "8": "Owing exactly €10 is still allowed, so `>` is right here.",
+    "16": "`null` is the right answer once no rule applies."
+  }
+}

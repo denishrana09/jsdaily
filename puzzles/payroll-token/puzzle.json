@@ -1,0 +1,26 @@
+{
+  "title": "Payroll access token",
+  "difficulty": "medium",
+  "topic": "Time units",
+  "file": "payroll-token.js",
+  "brief": "Gives a nightly Node job the access token it needs to send payslips to a payroll service, one after another. A token is a standard JWT that's good for an hour, and the job should use the same one until 30 seconds before it expires. `logIn` resolves to a new token straight from the service, which the job trusts. If the login fails, the error should reach the caller.",
+  "bugLine": 15,
+  "alsoAccept": [
+    7
+  ],
+  "report": "The payroll service has blocked us for logging in too often. Last night we sent 1,900 payslips and logged in 1,900 times.",
+  "why": "The `exp` in a JWT is in seconds since 1970, but `Date.now()` is in milliseconds. The number in `exp` is about 1,000 times smaller, so every saved token looks long expired and each call logs in again.",
+  "example": {
+    "input": "getAccessToken() twice in a row",
+    "expected": "1 login",
+    "actual": "2 logins"
+  },
+  "fix": "Turn the seconds into milliseconds when you save them: `expiresAt: claims.exp * 1000`. Then everything on line 7 uses the same unit.",
+  "notes": {
+    "3": "This is 30 seconds in milliseconds, the same unit as `Date.now()`.",
+    "4": "The token has to outlive a single call, so it belongs outside the function. The job sends one payslip at a time, so two calls never log in at once.",
+    "11": "If the login fails, the error goes to the caller. Nothing is saved, so the next call tries again.",
+    "12": "A JWT has three parts with dots between them: header, payload and signature. The empty place skips the header.",
+    "13": "JWTs use the `base64url` alphabet, and Node's `Buffer` can read it. The signature isn't checked, which is fine for a token that comes straight from the service."
+  }
+}

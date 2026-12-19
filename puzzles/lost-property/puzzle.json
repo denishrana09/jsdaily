@@ -1,0 +1,26 @@
+{
+  "title": "Lost property clear-out",
+  "difficulty": "hard",
+  "topic": "Evaluation time",
+  "file": "clear-out.js",
+  "brief": "Part of the web server for a railway's lost property office. Every night the server passes in all the items still on the shelves, and this plans which ones have been there long enough to go, and where to. A day means 24 hours here, kinds without their own rule follow `other`, and `foundAt` is an ISO timestamp in UTC.",
+  "bugLine": 4,
+  "alsoAccept": [
+    8
+  ],
+  "report": "The clear-out list was right on the night we updated the server. Since then it's been empty every night, and there's a week-old sandwich on shelf 3.",
+  "why": "`RULES` is built once, when the server starts, so each `heldFor(...)` call runs once too. `cutoff` is worked out at that moment and never moves. On later nights, items are still compared with the day the server started.",
+  "example": {
+    "input": "server started 1 March, sandwich found 2 March, plan made 5 March",
+    "expected": "the sandwich goes in the bin list",
+    "actual": "every list is empty"
+  },
+  "fix": "Read the clock inside the function that `heldFor` returns, because that one runs for every item on every night. Only the number of milliseconds can be worked out ahead of time.",
+  "notes": {
+    "1": "This is the number of milliseconds in 24 hours. Clock changes don't matter, because a day means 24 hours here.",
+    "5": "`Date.parse` gives milliseconds, like `Date.now()`, and `<=` lets an item go as soon as its time is up. Only the `cutoff` it gets is too old.",
+    "16": "This makes new empty lists on every call, so nothing is left over from the night before.",
+    "18": "A kind that isn't in `RULES` gives `undefined`, and `??` then picks the `other` rule.",
+    "19": "Each `goesTo` value is also a key of `plan`, so there's always a list to add to."
+  }
+}

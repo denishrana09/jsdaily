@@ -1,0 +1,25 @@
+{
+  "title": "River water samples",
+  "difficulty": "medium",
+  "topic": "Number conversion",
+  "file": "nitrate-report.js",
+  "brief": "Averages the nitrate level at each river site, from a sheet that volunteers fill in and upload. Every cell arrives as trimmed text, with levels written like `4.2` or `4,2`. If a visit had no measurement, the cell is empty or says `n/a`, so it counts as a visit but not in the average. The highest average comes first, and sites with no measurement at all come last with `null`.",
+  "bugLine": 2,
+  "alsoAccept": [11],
+  "report": "The report says the mill bridge averages 3 mg/L, so we took it off the watch list. I measured there twice last month and got 8 and 10.",
+  "why": "`Number('')` is `0`, not `NaN`. An empty cell gets past the filter as a real level of 0 and pulls the average down. `n/a` does become `NaN`, so those visits are left out as planned.",
+  "example": {
+    "input": "cells '8', '10', '', '', '', '' for one site",
+    "expected": "average 9",
+    "actual": "average 3"
+  },
+  "fix": "Turn an empty cell into `NaN` before `Number` sees it, so the filter drops it like `n/a`. Don't drop every 0 instead, because a measured level can really be 0.",
+  "notes": {
+    "6": "`Map.groupBy` makes one list of visits per site, with the site's name as the key.",
+    "10": "It's fine to call `replace` here through `toLevel`, because every cell is text, even an empty one.",
+    "12": "The `0` at the end is the starting value. It makes `reduce` safe for an empty list and doesn't change the sum.",
+    "13": "A site with no levels gets `null` here, so there is no division by zero.",
+    "15": "This counts every visit on purpose. The brief says a visit counts even when nothing was measured.",
+    "18": "`?? -1` puts sites without an average below a site that really has 0. Sorting in place is fine, because `sites` is a new array."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Start a washing machine",
+  "difficulty": "medium",
+  "topic": "Race conditions",
+  "file": "start-button.js",
+  "brief": "The start button on the web page of a self-service laundry. `checkMachine` tells if the machine is free with its door shut, and gives a hint for the customer if not. Then `startWash` charges the customer's card and starts the wash. Both reject with a message that's fine to show the customer.",
+  "bugLine": 12,
+  "alsoAccept": [
+    9
+  ],
+  "report": "I double-clicked the start button and paid for two washes. Only one machine was running.",
+  "why": "The flag is set only after the `await` for `checkMachine`. A second click during that wait still finds `starting` as `false`, so it goes through too. Both clicks then reach `startWash`.",
+  "example": {
+    "input": "2 clicks within 50 ms, the check takes 200 ms",
+    "expected": "the card is charged once",
+    "actual": "the card is charged twice"
+  },
+  "fix": "Set `starting = true` right after checking it, before the first `await`. Nothing else can run between those two lines, so the second click always sees the flag.",
+  "notes": {
+    "4": "The flag lives outside the click handler, so all clicks on this button share it.",
+    "7": "A click that stops here returns before the `try`, so it doesn't run `finally` and can't reset the flag for another click.",
+    "10": "This jumps to `catch`, which shows the hint to the customer. No money has been taken at this point.",
+    "16": "The brief says these messages are fine to show. `textContent` shows plain text, so a message can't add HTML.",
+    "18": "`finally` runs after a success and after an error, so the customer can always try again. While a wash is running, `checkMachine` says the machine isn't free."
+  }
+}

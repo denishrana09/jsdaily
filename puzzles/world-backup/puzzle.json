@@ -1,0 +1,25 @@
+{
+  "title": "Back up a game world",
+  "difficulty": "hard",
+  "topic": "Missed events",
+  "file": "back-up-world.js",
+  "brief": "Before a game server gets an update, this packs its world folder, uploads it under a new name and returns the size. The game is already stopped, `tar` is always installed, and an incomplete archive must not stay in storage. If the upload fails, `uploadStream` closes the stream, leaves no file behind and rejects, and the update is called off.",
+  "bugLine": 13,
+  "alsoAccept": [
+    11
+  ],
+  "report": "The update page has said \"Backing up the world\" for an hour. I can see the whole archive in our storage, and `tar` isn't running any more.",
+  "why": "`once` only hears events that happen after you call it. The upload finishes only when storage has confirmed the file, and by then `tar` has already closed. Its `close` event never comes again, so this `await` waits forever.",
+  "example": {
+    "input": "any world folder",
+    "expected": "the size of the archive",
+    "actual": "never returns, though the upload is done"
+  },
+  "fix": "Start listening before the upload: put `once(tar, 'close')` in a variable right after `spawn`, and `await` that variable later. The promise keeps the exit code until you need it.",
+  "notes": {
+    "6": "`-f -` makes `tar` write the archive to its standard output. The arguments are a list and no shell is used, so nothing in them needs quotes.",
+    "8": "Only the output is piped, and it gets read. Error messages go straight to the program's own log, so they can't fill up a pipe that nobody reads.",
+    "14": "`code` is `null` if `tar` was killed, and that isn't 0 either. So this catches both kinds of failure.",
+    "15": "The upload can't tell that `tar` failed halfway, because the stream just ends. Deleting the file here is what the brief asks for."
+  }
+}

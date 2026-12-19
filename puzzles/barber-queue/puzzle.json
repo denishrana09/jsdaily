@@ -1,0 +1,22 @@
+{
+  "title": "Barber shop queue",
+  "difficulty": "easy",
+  "topic": "Truthy and falsy",
+  "file": "queue-status.js",
+  "brief": "Walk-in customers at a barber shop take a ticket and follow the queue on their phone. `tickets` is in the order people arrived, and a ticket gets a `calledAt` time when its turn comes. The page shows the customer's place and the longest wait: a cut takes at most 25 minutes, and every barber (there is always at least one) has just started one. A ticket that was already called, or that isn't in the list, isn't waiting.",
+  "bugLine": 7,
+  "report": "My phone said I was second. When the man before me was called, it said my ticket wasn't waiting, so I nearly went home.",
+  "why": "`findIndex` gives `0` for the first person in the queue, and `!0` is `true`. So the next customer is told that their ticket isn't waiting. A ticket that really isn't there gives `-1`, which passes this check and gets place 0.",
+  "example": {
+    "input": "code 'B17', first in the queue, 2 barbers",
+    "expected": "place 1, at most 25 minutes",
+    "actual": "no place, \"This ticket isn't waiting.\""
+  },
+  "fix": "Compare with `-1`, the value `findIndex` returns when nothing matches.",
+  "notes": {
+    "4": "A ticket without a `calledAt` time is still waiting. `filter` keeps the order, so positions stay right.",
+    "5": "It looks in `waiting`, not in `tickets`, so customers who were already called don't count as being ahead.",
+    "11": "With 2 barbers, the first two people wait one cut at most and the next two wait two. Rounding up gives that number.",
+    "13": "Indexes start at 0 and places start at 1, so adding 1 is right."
+  }
+}

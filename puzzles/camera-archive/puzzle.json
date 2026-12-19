@@ -1,6 +1,6 @@
 {
   "title": "Camera clip archive",
-  "difficulty": "hard",
+  "difficulty": "medium",
   "topic": "Error handling",
   "file": "archive-camera.js",
   "brief": "A nightly job that copies yesterday's clips from a security camera to long-term storage, then deletes them from the camera. The camera allows one session at a time, so it must always be closed. If something goes wrong, the scheduler that calls this logs the error and runs it again later.",

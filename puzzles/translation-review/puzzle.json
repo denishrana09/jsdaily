@@ -1,0 +1,23 @@
+{
+  "title": "Translation review queue",
+  "difficulty": "medium",
+  "topic": "Event delegation",
+  "file": "review-queue.js",
+  "brief": "A reviewer approves or rejects suggested translations in a `<ul>`. Each `<li data-id=\"81\">` holds the text and two buttons, like `<button data-verdict=\"approve\"><svg>…</svg> Approve</button>`. A row can't be used while its verdict is being saved, and it leaves the list once that worked. `saveVerdict` rejects if saving fails.",
+  "bugLine": 5,
+  "report": "The Approve button is moody. Some clicks work, and others do nothing at all. My colleague says I should aim for the word and not the tick.",
+  "why": "`event.target` is the innermost element under the mouse. A click on the icon gives the `<svg>` or a shape inside it, and those have no `data-verdict`. So `verdict` is `undefined` and the click is ignored.",
+  "example": {
+    "input": "a click on the tick icon in an Approve button",
+    "expected": "the translation is approved",
+    "actual": "nothing happens"
+  },
+  "fix": "Use `event.target.closest('button')` to go up from the clicked element to its button, then read `dataset` from that. `closest` gives `null` for a click on the text of the row, so handle that too.",
+  "notes": {
+    "4": "One listener on the list is enough for all rows, because clicks bubble up from the buttons.",
+    "8": "`closest` goes up through the parents, so this finds the right row from anything inside it.",
+    "9": "`inert` stops clicks and key presses on the whole row, so a verdict can't be sent twice.",
+    "14": "The row is already gone here, so the count is right. `children` has only elements, not the spaces between them.",
+    "15": "The error isn't lost: the reviewer sees a message and can use the row again."
+  }
+}

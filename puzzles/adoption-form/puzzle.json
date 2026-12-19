@@ -1,0 +1,23 @@
+{
+  "title": "Cat adoption form",
+  "difficulty": "medium",
+  "topic": "Array methods",
+  "file": "adoption-form.js",
+  "brief": "Checks an animal shelter's form when someone sends it. Each answer that needs fixing gets a message in the `<p>` right after its `<input>`, and the cursor goes to the first of them. If all is fine, the browser sends the form as usual. The fields are on the page in the same order as in `RULES`, the form has `novalidate`, and the server does its own full check.",
+  "bugLine": 19,
+  "report": "I pressed Send and it asked for my name. I filled that in, pressed Send, and then it didn't like my email. Then it was the hours. Why not tell me all of it the first time?",
+  "why": "`every` stops at the first field that fails, because the answer is already `false`. `check` also shows the messages, so the fields after that one are never checked and show nothing.",
+  "example": {
+    "input": "all three fields empty, then Send",
+    "expected": "a message under each of the 3 fields",
+    "actual": "a message under the name only"
+  },
+  "fix": "Check all the fields first, then look at the results: `fields.map(check).every(Boolean)`. `map` never stops early, so every field gets its message.",
+  "notes": {
+    "4": "An empty box doesn't match, so it can't pass as 0 hours. `^` and `$` make sure nothing else is in the box.",
+    "11": "When the answer is fine this empties the message, so an old one doesn't stay after it's fixed.",
+    "16": "`Object.keys` keeps the order of `RULES`, and `form.elements` finds a field by its name.",
+    "20": "The form is stopped only when something failed. When all is fine, the line above has already returned.",
+    "21": "At least one field has failed here and is marked, so `find` always gets one. It returns the first in page order."
+  }
+}
