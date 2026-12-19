@@ -22,7 +22,7 @@ Branch: jsdaily-v1 (local only, not pushed or deployed)
 
 ## Known problems
 - Not tried on a real phone or in Safari. The checks use Chrome at phone size.
-- Not deployed, so `wrangler.toml` and `public/_headers` are untested on Cloudflare.
+- Not deployed. `wrangler.toml`, the 404 page and `public/_headers` work in Cloudflare's local tool (`wrangler dev`), but the domain and the www redirect are untested.
 - No event has been sent to a real Umami account. The real Umami script was run once with its requests caught on this machine, and it sent what the About page says.
 - `npm audit` listed 4 moderate warnings, all inside Astro's build tools. None of that code reaches visitors.
 - Anyone who opens the browser's developer tools can find the answers. That's accepted: the site has no server.
