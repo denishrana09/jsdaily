@@ -126,6 +126,7 @@ for (let i = 0; i < 40; i++) {
 await shot('desktop-picked-dark');
 await press('Enter', 'Enter', 13);
 check('arrow keys and Enter can play the whole game', (await text('.result h2')) === 'Found it first try');
+check('two days played is not yet the 3 day event', (await js(`JSON.parse(localStorage.getItem('jsdaily.v1')).sent.length`)) === 0);
 check('a second day makes a streak of 2', (await text('.streak b')) === '2 days in a row');
 await shot('desktop-won-dark', true);
 
@@ -140,6 +141,7 @@ for (const line of await wrongLines(third, 3)) {
   if (!(await visible('.result'))) await shot('phone-miss-dark');
 }
 check('three misses end the game', (await text('.result h2')) === 'This one got away');
+check('the third day sends the 3 day event once', (await js(`JSON.parse(localStorage.getItem('jsdaily.v1')).sent`)).join() === 'played_3_days');
 check('a miss still keeps the streak', (await text('.streak b')) === '3 days in a row');
 await shot('phone-lost-dark-top');
 await shot('phone-lost-dark', true);
@@ -195,6 +197,17 @@ await js(`(localStorage.setItem('jsdaily.v1', '{oops'), 1)`);
 await go(`/${fakeDay(1)}`);
 check('damaged saved data does not stop the game', (await text('[data-title]')) === first.title);
 await reset();
+
+// Some browsers block storage completely. The game should still be playable.
+const blocked = await send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } });`,
+});
+await go(`/${fakeDay(1)}`);
+await guessLine(first.bugLine);
+check('the game works with storage blocked', (await text('.result h2')) === 'Found it first try');
+await go(`/archive/${fakeDay(4)}`, `document.querySelector('.past li')`);
+check('so does the archive', (await js(`document.querySelectorAll('.past li').length`)) === 3);
+await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: blocked.result.identifier });
 
 await size(1280, 860);
 await go(`/archive/${fakeDay(order.length)}`, `document.querySelector('.past li')`);
