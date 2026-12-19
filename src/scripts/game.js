@@ -189,6 +189,19 @@ function play(line) {
   if (game.status !== 'won') drawMiss(line, game.guesses.length - 1, !done);
   drawStatus();
   if (done) finish(true);
+  keepFocus(line, done);
+}
+
+/**
+ * The line just checked is disabled now, which would drop a keyboard player back
+ * to the top of the page. Put them on the next line, or at the result.
+ */
+function keepFocus(line, done) {
+  const open = [...el.rows.querySelectorAll('input:enabled')];
+  const target = done
+    ? (el.actions.hidden ? el.result.querySelector('h2') : el.submit)
+    : open.find((input) => Number(input.value) > line) ?? open.at(-1);
+  target?.focus({ preventScroll: true });
 }
 
 /* ---------- the result ---------- */

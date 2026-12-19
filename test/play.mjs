@@ -130,6 +130,19 @@ check('two days played is not yet the 3 day event', (await js(`JSON.parse(localS
 check('a second day makes a streak of 2', (await text('.streak b')) === '2 days in a row');
 await shot('desktop-won-dark', true);
 
+check('and the keyboard is then at the result', (await js(`document.activeElement.textContent`)) === 'Found it first try');
+
+await reset();
+await go(`/${fakeDay(2)}`);
+await js(`(document.querySelector('.row input').focus(), 1)`);
+await press(' ', 'Space', 32);
+await press('Enter', 'Enter', 13);
+await press('ArrowDown', 'ArrowDown', 40);
+check('after a miss the arrow keys carry on from there', (await js(`Number(document.querySelector('.rows input:checked')?.value ?? 0)`)) > 1);
+await js(`(document.querySelector('[data-line="${second.bugLine}"] input').click(), document.querySelector('[data-submit]').click(), 1)`);
+await go(`/${fakeDay(1)}`);
+await guessLine(first.bugLine);
+
 /* ---------- a lost game on a phone ---------- */
 
 await size(390, 844, true);
