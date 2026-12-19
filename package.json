@@ -18,8 +18,9 @@
     "test:links": "node test/links.mjs",
     "test:mobile": "node test/mobile.mjs",
     "test:play": "node test/play.mjs",
+    "test:analytics": "node test/analytics.mjs",
     "test": "npm run test:logic && npm run test:puzzles && npm run test:contrast",
-    "verify": "npm run build && npm test && npm run test:links && npm run test:mobile && npm run test:play"
+    "verify": "npm run build && npm test && npm run test:links && npm run test:mobile && npm run test:play && npm run test:analytics"
   },
   "devDependencies": {
     "astro": "^7.2.10",

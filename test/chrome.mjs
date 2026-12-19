@@ -45,8 +45,11 @@ async function waitFor(url, tries = 60) {
 
 /**
  * @param {{ previewPort: number, cdpPort: number, profile: string,
- *           width?: number, height?: number, mobile?: boolean }} opts
- * @returns {Promise<{ send: Function, base: string, evaluate: Function }>}
+ *           width?: number, height?: number, mobile?: boolean,
+ *           root?: string, host?: string }} opts
+ *   `root` is the project whose dist/ to serve, when it isn't this one. `host`
+ *   makes the browser find that server under another name, such as jsdaily.org.
+ * @returns {Promise<{ send: Function, on: Function, base: string, evaluate: Function }>}
  */
 export async function openChrome(opts) {
   const chrome = findBrowser();
@@ -57,13 +60,18 @@ export async function openChrome(opts) {
   process.on('exit', cleanup);
   process.on('SIGINT', () => { cleanup(); process.exit(130); });
 
-  const server = await preview({ server: { port: opts.previewPort }, logLevel: 'silent' });
+  const server = await preview({
+    ...(opts.root && { root: opts.root }),
+    server: { port: opts.previewPort, host: opts.host ? '127.0.0.1' : undefined, allowedHosts: opts.host ? [opts.host] : [] },
+    logLevel: 'silent',
+  });
 
   children.push(spawn(chrome, [
     '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     `--remote-debugging-port=${opts.cdpPort}`,
     // Its own profile, so this never touches the one a real browser is using.
     `--user-data-dir=${process.env.TEMP || '/tmp'}/${opts.profile}`,
+    ...(opts.host ? [`--host-resolver-rules=MAP ${opts.host} 127.0.0.1`] : []),
     'about:blank',
   ], { stdio: 'ignore' }));
 
@@ -78,12 +86,15 @@ export async function openChrome(opts) {
 
   let messageId = 0;
   const pending = new Map();
+  const listeners = new Map();
+  const on = (method, listener) => listeners.set(method, listener);
   ws.onmessage = (event) => {
     const msg = JSON.parse(event.data);
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
     }
+    listeners.get(msg.method)?.(msg.params);
   };
   const send = (method, params = {}) =>
     new Promise((resolve) => {
@@ -117,7 +128,7 @@ export async function openChrome(opts) {
     return typeof value === 'string' ? JSON.parse(value) : value;
   };
 
-  return { send, evaluate, base: `http://localhost:${opts.previewPort}`, server };
+  return { send, on, evaluate, base: `http://${opts.host ?? 'localhost'}:${opts.previewPort}`, server };
 }
 
 /** Polls a page expression until it is true, so nothing is timed by guesswork. */
