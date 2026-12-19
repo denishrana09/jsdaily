@@ -96,6 +96,9 @@ async function measure(name) {
 
 const last = keyForNumber(order.length);
 const paths = ['/', `/archive/?date=${last}`, '/about/', '/404.html'];
+// The browser profile is kept between runs, so forget the puzzles played last time.
+await open('/');
+await evaluate('JSON.stringify((localStorage.clear(), 1))');
 for (const path of paths) {
   await open(path);
   await measure(path);
@@ -107,7 +110,7 @@ for (const [i, slug] of order.entries()) {
   await measure(slug);
   // WCAG 2.2 asks for 24px. Lines of code are stacked with no gap, so aim higher.
   const height = await evaluate(`JSON.stringify(Math.min(...[...document.querySelectorAll('.row.pick')].map((r) => r.offsetHeight)))`);
-  if (height < 30) small.push(`${slug}: a line is only ${height}px tall`);
+  if (!(height >= 30)) small.push(`${slug}: ${height === null ? 'no line can be picked' : `a line is only ${height}px tall`}`);
   await evaluate(`JSON.stringify((document.querySelector('[data-line="${bugLine}"]').click(), document.querySelector('[data-submit]').click(), 1))`);
   if (!(await until(evaluate, `document.querySelector('.result h2')`))) bad.push(`${slug} has no result`);
   await measure(`${slug}, solved,`);

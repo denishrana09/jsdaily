@@ -83,7 +83,7 @@ function drawPuzzle() {
   const key = keyForNumber(n);
   el.leaf.innerHTML = leafHtml(key);
   el.title.textContent = puzzle.title;
-  el.meta.textContent = `Bug #${n}, ${puzzle.difficulty}, ${longDate(key)}`;
+  el.meta.innerHTML = `Bug #${n}, ${puzzle.difficulty}<span class="date">, ${longDate(key)}</span>`;
   el.brief.innerHTML = puzzle.brief;
   el.file.textContent = puzzle.file;
   // Each line is a label around a radio button. That gives arrow keys, Enter to
