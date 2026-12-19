@@ -1,6 +1,5 @@
-// A real browser over CDP, for the two tests that need layout.
+// A real browser over CDP, for the checks that need one.
 //
-// Split out of test/mobile.mjs when test/editor.mjs needed the same thing.
 // Nothing here is a testing framework: it starts Astro's own preview server,
 // finds a Chrome or an Edge already on the machine, opens a debugging socket and
 // hands back `send`. Node has had a WebSocket client since 22, so this adds no

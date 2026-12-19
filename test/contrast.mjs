@@ -1,9 +1,5 @@
-// Reads the real palettes out of global.css and checks every foreground token
-// against the surfaces it is actually painted on.
-//
-// A light theme is easy to add and easy to get subtly wrong: a grey that reads
-// fine on #16181d can be unreadable on #f6f8fa, and nothing fails loudly. This
-// is the check that makes the second palette safe to change.
+// Reads both palettes out of global.css and checks that text is readable on the
+// backgrounds it is really painted on.
 
 import { readFileSync } from 'node:fs';
 
@@ -41,29 +37,11 @@ const ratio = (fg, bg) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-// Foreground tokens, and the AA floor each one has to clear. Body-sized text
-// needs 4.5; the two listed at 3.0 are only ever used on large or non-text
-// elements, and saying so here is what stops that being an excuse later.
-const FOREGROUNDS = {
-  text: 4.5,
-  'text-soft': 4.5,
-  muted: 4.5,
-  'muted-2': 4.5,
-  accent: 4.5,
-  danger: 4.5,
-  warn: 4.5,
-  attn: 4.5,
-  'syn-key': 4.5,
-  'syn-string': 4.5,
-  'syn-number': 4.5,
-  'syn-bool': 4.5,
-  'syn-date': 4.5,
-};
+// Text colours, and the contrast each needs. 4.5 is WCAG AA for body text.
+const FOREGROUNDS = { text: 4.5, 'text-soft': 4.5, muted: 4.5, link: 4.5, good: 4.5, bad: 4.5 };
 
-// Deliberately not in the list above: `--accent-dim` is a button fill, not a
-// foreground - what matters is `--on-accent-dim` against it, which is checked
-// separately below. `--line-strong` is a hover border on an element that is
-// already outlined by `--line`; it carries no state and no text.
+// Text on a coloured background rather than on one of the plain surfaces.
+const PAIRS = [['on-marker', 'marker'], ['text', 'marker-soft'], ['text', 'good-soft'], ['text', 'bad-soft'], ['good', 'good-soft'], ['muted', 'marker-soft'], ['muted', 'bad-soft']];
 
 for (const [name, selector] of [
   ['dark', ":root,\n:root[data-theme='dark']"],
@@ -84,21 +62,16 @@ for (const [name, selector] of [
   check(`${name}: every foreground token clears its contrast floor`, bad.length === 0,
     bad.join('\n        '));
 
-  // Text on a filled accent button is the one pairing that is not against a
-  // surface, and it is the easiest to get wrong when inverting a palette.
-  check(`${name}: text on accent fills is readable`,
-    ratio(p['on-accent'], p.accent) >= 4.5 && ratio(p['on-accent-dim'], p['accent-dim']) >= 4.5,
-    `on-accent ${ratio(p['on-accent'], p.accent).toFixed(2)}, ` +
-    `on-accent-dim ${ratio(p['on-accent-dim'], p['accent-dim']).toFixed(2)}`);
+  for (const [fg, bg] of PAIRS) {
+    const got = ratio(p[fg], p[bg]);
+    check(`${name}: ${fg} on ${bg}`, got >= 4.5, got.toFixed(2));
+  }
 }
 
 // Both blocks must define the same tokens, or switching theme leaves a value
 // inherited from the other one and the bug only appears in a single component.
 const dark = palette(":root,\n:root[data-theme='dark']");
 const light = palette(":root[data-theme='light']");
-// No exceptions: the font tokens used to need one and now live in their own
-// :root rule, because they are not palette values and saying so in the
-// stylesheet is better than saying it again here.
 const onlyDark = Object.keys(dark).filter((k) => !(k in light));
 check('the light palette defines every token the dark one does', onlyDark.length === 0,
   onlyDark.map((k) => `--${k}`).join(', '));

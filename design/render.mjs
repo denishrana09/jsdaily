@@ -4,7 +4,7 @@
 //   favicon.ico          48x48, for crawlers that ask for /favicon.ico regardless
 //
 // Run `npm run build` first (the browser helper starts the preview server),
-// then `node design/render.mjs`. The outputs are committed; this only needs
+// then `node design/render.mjs`, or do both with `npm run images`. The outputs are committed; this only needs
 // running when og.html or favicon.svg changes.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -28,11 +28,11 @@ const page = (body, bg) =>
     `<style>html,body{margin:0;height:100%;background:${bg}}svg{display:block;width:100%;height:100%}</style>${body}`);
 
 const svg = readFileSync('public/favicon.svg', 'utf8');
-// The touch icon is the same mark without its own rounded corners, slightly inset.
-const glyph = svg.replace(/<rect[^>]*\/>/, '').replace('viewBox="0 0 32 32"', 'viewBox="-3 -3 38 38"');
+// The touch icon is the same mark, slightly inset on the marker yellow.
+const glyph = svg.replace('viewBox="0 0 32 32"', 'viewBox="-4 -4 40 40"');
 
 writeFileSync('public/og.png', await shot(pathToFileURL('design/og.html').href, 1200, 630));
-writeFileSync('public/apple-touch-icon.png', await shot(page(glyph, '#16181d'), 180, 180));
+writeFileSync('public/apple-touch-icon.png', await shot(page(glyph, '#ffd93b'), 180, 180));
 
 // An .ico may simply wrap a PNG: a 6-byte header, one 16-byte entry, the file.
 const png = await shot(page(svg, 'transparent'), 48, 48, { transparent: true });
