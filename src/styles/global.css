@@ -222,7 +222,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 @media (max-width: 900px) {
   .play { display: block; }
   .side { position: static; display: contents; }
-  .play > .side > .result { margin-top: 16px; }
+  .play > .side > .result { margin-top: 20px; scroll-margin-top: 0; }
   .actions {
     position: sticky; bottom: 0; z-index: 2; margin: 14px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
     border-width: 1px 0 0; border-radius: 0; box-shadow: 0 -8px 24px rgb(10 8 40 / .16);

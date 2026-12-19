@@ -221,8 +221,6 @@ function finish(animate = false) {
   });
   if (animate) {
     el.rows.querySelectorAll('.new').forEach((row) => row.classList.add('pop'));
-    const fix = bug.nextElementSibling;
-    reveal(fix?.matches('.new') ? fix : bug);
   }
 
   const heading = game.status === 'lost' ? 'This one got away'
@@ -250,6 +248,13 @@ function finish(animate = false) {
     <p class="next" data-next></p>`;
   el.result.hidden = false;
   hideActionsIfWide();
+  if (animate) {
+    // On a wide screen the result sits beside the code, so its heading comes first.
+    const title = el.result.querySelector('h2');
+    const fix = bug.nextElementSibling;
+    const titleIsAbove = el.actions.hidden && title.getBoundingClientRect().top < 16;
+    reveal(titleIsAbove ? title : fix?.matches('.new') ? fix : bug);
+  }
   el.result.querySelector('[data-share]').addEventListener('click', share);
   drawWeek();
   tick();

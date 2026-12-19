@@ -100,6 +100,8 @@ check('a half-played puzzle survives a reload', (await text('[data-status]')).in
 
 await guessLine(first.bugLine);
 check('finding the bug shows the result', (await text('.result h2')) === 'Found it second try');
+await wait(600); // the page may still be scrolling
+check('the result heading is on screen', await js(`(() => { const r = document.querySelector('.result h2').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`));
 check('the fix is shown in the code', await visible('.row.new'));
 check('the streak starts at 1', (await text('.streak b')) === '1 day in a row');
 check('there is a countdown', /\d\d:\d\d:\d\d/.test(await text('[data-next]')));
