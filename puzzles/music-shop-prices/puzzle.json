@@ -1,6 +1,6 @@
 {
   "title": "Music shop price list",
-  "difficulty": "medium",
+  "difficulty": "easy",
   "topic": "Reading numbers",
   "file": "price-changes.js",
   "brief": "Reads a supplier's weekly price list and returns the products whose price has changed. Products the shop doesn't sell are skipped. The file has the columns `sku`, `name`, `price` and `stock`, all filled in, with rows like `GT-56,\"Guitar, left-handed\",\"$1,299.00\",20+`. `catalogue` is a `Map` from `sku` to a product, whose price is a number in dollars.",

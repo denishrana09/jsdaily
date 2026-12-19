@@ -6,7 +6,7 @@
   "brief": "Collects every issue number mentioned in a list of commit messages, like `#482`, for the release notes. Each number should appear once, in order.",
   "bugLine": 4,
   "report": "Some issues are missing from the release notes. Running the same commits in a different order changes which ones.",
-  "why": "A regex with the `g` flag remembers where its last match ended. Each `test()` starts from that position, so after a hit the next message is searched from the middle and its reference can be missed.",
+  "why": "A regex with the `g` flag remembers where its last match ended, and each `test()` starts from that position. So after a hit, the next message is searched from the middle and its reference can be missed. `matchAll` starts from the saved position too, so even a single commit can lose its number.",
   "example": {
     "input": "\"Fix login #12\", then \"#15 Add export\"",
     "expected": "[12, 15]",
@@ -15,7 +15,7 @@
   "fix": "Use a method that always starts from the beginning, such as `message.search(ISSUE_REF) >= 0`. Dropping the `g` flag would break `matchAll` further down.",
   "notes": {
     "1": "The pattern is right, and `matchAll` throws a TypeError without the `g` flag, so the flag has to stay.",
-    "7": "`matchAll` finds every reference in one message, and `match[1]` is the number without the `#`.",
+    "7": "`matchAll` is the right tool, and `match[1]` is the number without the `#`. It can miss references here too, but only because another line has moved the position saved in the regex.",
     "10": "The `Set` removes repeats, and the compare function sorts them as numbers."
   }
 }

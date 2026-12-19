@@ -6,7 +6,7 @@
   "brief": "Sums up how fast an endpoint answers: the median, the 95th percentile and the slowest request, in milliseconds. Requests that ended in a server error are left out on purpose.",
   "bugLine": 6,
   "report": "The dashboard says the slowest request took 95 ms. The log has one that took 1200 ms.",
-  "why": "With no compare function, `sort()` turns the numbers into text and puts them in alphabetical order. As text, `\"1200\"` comes before `\"95\"`, so every position in the list is wrong.",
+  "why": "With no compare function, `sort()` turns the numbers into text and puts them in alphabetical order. As text, `\"1200\"` comes before `\"95\"`, so the last item in the list isn't the slowest request any more.",
   "example": {
     "input": "durations 95, 1200, 210",
     "expected": "slowest: 1200",
