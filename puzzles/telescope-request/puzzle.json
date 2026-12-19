@@ -1,0 +1,24 @@
+{
+  "title": "Request telescope images",
+  "difficulty": "medium",
+  "topic": "Spread",
+  "file": "request-images.js",
+  "brief": "Members of an astronomy club book images from a shared telescope. Every galaxy or nebula starts from a preset, and members can change the `exposure` (seconds per image), the number of `frames` and the `filter`, pick an earliest start time and add a note. One request may use up to 2 hours of exposure. The form checks what members type, and passes `undefined` for every field they leave empty.",
+  "bugLine": 11,
+  "report": "I asked for 10 images of the Orion Nebula and left the other fields empty. All 10 came back black, and the telescope's log shows no exposure time for them.",
+  "why": "Spreading an object copies every key it has, even when the value is `undefined`. The form passes `exposure: undefined`, and that replaces the 600 from the preset. The time limit doesn't notice, because `minutes` becomes `NaN`.",
+  "example": {
+    "input": "a nebula, 10 frames, exposure left empty",
+    "expected": "exposure: 600",
+    "actual": "exposure: undefined"
+  },
+  "fix": "Take out the `undefined` values before you spread `camera` over the preset. Or write out all three settings with a fallback each, like `exposure: camera.exposure ?? preset.exposure`.",
+  "notes": {
+    "9": "`= {}` covers a call with no options at all, and then everything comes from the preset.",
+    "10": "A default in destructuring is also used when the value is `undefined`, so an empty note becomes `''`. `camera` gets the keys that aren't named here.",
+    "13": "Seconds per image times the number of images, divided by 60, gives minutes.",
+    "14": "A request of exactly 2 hours is allowed. The function is `async`, so the caller gets this error as a rejected promise.",
+    "17": "`settings` is spread first, so it can't replace any of the fields below it.",
+    "19": "If the start time is left empty, the images can be taken from now on."
+  }
+}

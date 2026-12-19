@@ -1,0 +1,23 @@
+{
+  "title": "Coffee subscription orders",
+  "difficulty": "hard",
+  "topic": "Paging",
+  "file": "place-due-orders.js",
+  "brief": "A coffee roaster runs this job every night. It places an order for each subscription that's due, in pages to save memory, and returns how many subscriptions it handled. Paused ones wait. Dates are text like `2026-03-04`, and the next order is due `gapWeeks` weeks after the day this one is placed. If a step fails, the job stops and is started again. `orders.create` does nothing if that subscription already has an order for that date.",
+  "bugLine": 13,
+  "report": "The job finishes without an error every night. But after our big spring sale, hundreds of customers got their coffee a day or more late.",
+  "why": "Each order moves `dueOn` into the future, so that subscription no longer matches the search. The ones still due move up to the front, and `skip` then jumps over some that nobody has handled yet.",
+  "example": {
+    "input": "300 subscriptions due tonight",
+    "expected": "returns 300",
+    "actual": "returns 200, and 100 get no order"
+  },
+  "fix": "Leave out `skip` and always take the first page. Handled subscriptions leave the result by themselves, so the first page is always new work. Asking for ids above the last one you handled works too.",
+  "notes": {
+    "12": "`lte` also finds subscriptions from a night when the job didn't run. Dates written like this sort correctly as text.",
+    "16": "If the job stops between this line and the next, the new run asks for the same order again, and `orders.create` ignores it.",
+    "17": "Counting from `today` is what the brief asks for. It also means the next one is always due in the future, even for a late order.",
+    "18": "This goes up once for each subscription, so it's the right number to return.",
+    "20": "A page that isn't full is the last one. If the last page is exactly full, the next search finds nothing and the loop ends."
+  }
+}

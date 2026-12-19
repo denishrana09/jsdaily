@@ -1,0 +1,23 @@
+{
+  "title": "Choir sheet music",
+  "difficulty": "medium",
+  "topic": "Relative URLs",
+  "file": "find-scores.js",
+  "brief": "An app that lets singers search the sheet music on their choir's own server. `serverUrl` is the address where the choir installed it, like `https://st-anna.example/music`, and the list is at `api/scores` under that address. Pages count from 1, and an empty search finds everything. Each `file` is a link relative to the address of the list, like `scores/81.pdf`, and it opens without a login.",
+  "bugLine": 2,
+  "report": "Our server is at st-anna.example/music and the app only says \"The server answered 404\". Another choir has its server at noten.example, and there the app works.",
+  "why": "`new URL` treats a relative address like a link on a web page. Without a slash at the end, `music` looks like a page and not a folder, so `api/scores` takes its place. The app asks `/api/scores` instead of `/music/api/scores`.",
+  "example": {
+    "input": "serverUrl: 'https://st-anna.example/music'",
+    "expected": "asks /music/api/scores",
+    "actual": "asks /api/scores"
+  },
+  "fix": "Make sure the base ends with a slash before you pass it to `new URL`, so its last part is kept. If the saved address never ends with a slash, `new URL(choir.serverUrl + '/api/scores')` works too.",
+  "notes": {
+    "3": "`searchParams` encodes spaces and special characters by itself.",
+    "4": "`set` turns the number into text.",
+    "9": "`fetch` doesn't reject for a 404 or a 500, so this check is needed.",
+    "15": "Pages count from 1, so on the last page `page` equals `pageCount` and there's nothing more.",
+    "18": "Here it's right that the last part of the base is replaced. `scores/81.pdf` is relative to the address of the list, so it becomes `/music/api/scores/81.pdf`."
+  }
+}

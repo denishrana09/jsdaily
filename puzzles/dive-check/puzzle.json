@@ -1,0 +1,24 @@
+{
+  "title": "Dive trip check",
+  "difficulty": "medium",
+  "topic": "Optional chaining",
+  "file": "check-guest.js",
+  "brief": "Checks if a guest can join a boat dive, and lists every problem for the crew. Everyone needs a doctor's certificate that's valid until the dive ends, an hour of rest after an earlier dive, and 24 hours between the dive and a flight home. Without a diving card, 12 m is the limit. Guests fill in only what they have, so any part of `guest` can be missing. All times are `Date` objects.",
+  "bugLine": 13,
+  "report": "I checked the papers on the boat this morning. One guest has never been to a doctor for a diving certificate, but our list said he was fine to dive.",
+  "why": "Without a certificate, `medical?.validUntil` is `undefined`. Any `<` comparison with `undefined` is `false`, so no problem is added. Only a guest with an old certificate is stopped, not one who has none.",
+  "example": {
+    "input": "a 10 m dive, a guest with no certificate",
+    "expected": "canDive: false",
+    "actual": "canDive: true"
+  },
+  "fix": "Ask if the certificate is good, and turn the answer around: `!(medical?.validUntil >= dive.endsAt)`. A missing certificate now counts as a problem. `!medical || medical.validUntil < dive.endsAt`, in brackets before the `&&`, works too.",
+  "notes": {
+    "6": "A guest without a card gets the limit of 12 m, as the brief says. `??` only steps in when there's no value.",
+    "8": "`getTime` gives milliseconds, the same unit as `24 * HOUR`. A `Date` and a number can be compared directly, so the checks below can use this.",
+    "11": "`maxDepth` always has a value here, and a dive to exactly the limit is allowed.",
+    "12": "Without an earlier dive this compares `undefined` with a number, which is `false`. That's right here, because a guest who hasn't dived needs no rest.",
+    "14": "Without a flight this is `false` too, and a guest who isn't flying has nothing to wait for. A flight exactly 24 hours later is allowed.",
+    "15": "Each check gives either `false` or a message, so this keeps only the messages."
+  }
+}

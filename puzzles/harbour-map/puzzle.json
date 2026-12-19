@@ -1,0 +1,26 @@
+{
+  "title": "Ships on a harbour map",
+  "difficulty": "hard",
+  "topic": "Map order",
+  "file": "harbour-map.js",
+  "brief": "A map screen in a harbour office gets a report from each ship nearby every few seconds, in the right order. It draws every ship with its last 60 positions. Only some reports carry the ship's name. There's room for 200 ships: a ship stays on the map until a new one needs its place, and then the one that has been silent the longest goes.",
+  "bugLine": 9,
+  "alsoAccept": [
+    15
+  ],
+  "report": "Our pilot boat has been out and reporting since six this morning. On the screen its trail is only a few dots long, and sometimes its name is gone.",
+  "why": "A `Map` keeps its keys in the order they were first added. `set` on a key that's already there changes the value, but the key keeps its old place. So the first key is the ship that appeared first, even if it reported a second ago. It gets dropped, and its next report starts a new trail.",
+  "example": {
+    "input": "200 ships; the first one reports again, then a new one appears",
+    "expected": "the second ship is dropped",
+    "actual": "the first ship is dropped"
+  },
+  "fix": "Call `this.#ships.delete(mmsi)` right before `set`. The ship is then added again at the end, so the first key is always the one that has been silent the longest. Saving the time of each report and dropping the ship with the oldest time works too.",
+  "notes": {
+    "8": "For a new ship this is `undefined`, and the `?.` and `??` further down take care of that.",
+    "10": "If a report has no name, the ship keeps the one it already had.",
+    "11": "This makes a new array and keeps its newest 60 positions, because a negative start counts from the end. With fewer than 60, it keeps them all.",
+    "14": "A report adds at most one ship, so there's never more than one to remove.",
+    "20": "Each ship is copied into a new object with its `mmsi`. `onReport` never changes an old trail, so it's safe to hand out."
+  }
+}

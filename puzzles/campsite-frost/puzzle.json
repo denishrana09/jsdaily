@@ -1,0 +1,22 @@
+{
+  "title": "Campsite frost shut-off",
+  "difficulty": "medium",
+  "topic": "Promise results",
+  "file": "shut-for-frost.js",
+  "brief": "Before a night with a risk of frost (2 °C or lower), a campsite shuts the water valves of its outdoor taps, all at once. On a milder night it returns `null`. `close()` shuts one valve and logs how it went, all within a minute, and resolves to the water that still flows after that, in litres per minute. The warden gets the places of the valves to shut by hand, and relies on all the others being shut. `hourlyTemps` has the forecast for the next 12 hours.",
+  "bugLine": 12,
+  "report": "The pipe at pitch 14 froze and burst. The warden got no message that night, and the app said all 30 valves were shut.",
+  "why": "If `close()` rejects, its result has a `reason` but no `value`. `undefined > 0` is `false`, so a valve that never answered looks the same as one with no water flowing. It's left out of the message and counted as shut.",
+  "example": {
+    "input": "3 outdoor valves, one doesn't answer",
+    "expected": "{ shut: 2, toVisit: 1 }",
+    "actual": "{ shut: 3, toVisit: 0 }"
+  },
+  "fix": "Also keep the valves whose result has the `status` `'rejected'`. Checking for `value !== 0` works too, because a missing value isn't 0.",
+  "notes": {
+    "6": "If even the coldest hour is above 2 °C there's no risk, so nothing is shut. 12 numbers are no problem for `Math.min(...)`.",
+    "9": "`Promise.all` would reject as soon as one valve fails, and you'd lose the results of the others. `allSettled` waits for every valve.",
+    "15": "The message has only the places, which is what the warden needs to find the valves.",
+    "17": "Every outdoor valve is either shut or on the warden's list, so subtracting is fine once that list is right."
+  }
+}

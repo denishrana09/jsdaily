@@ -5,7 +5,8 @@ Branch: jsdaily-v1 (local only, not pushed)
 
 ## Done
 - Playable site: today, archive, about, 404, share, streak, countdown, light and dark
-- 65 puzzles in order. Each has a test, and 2 fresh agents each solved it without the answer (130 of 130 right)
+- 66 puzzles in order. Each has a test, and 2 fresh agents each solved it without the answer (132 of 132 right)
+- The 5 weakest puzzles replaced with stronger ones
 - Tests for dates, streaks and grading, plus browser checks at phone and desktop sizes
 - A fresh clone installs, builds and passes every check (tried with the first 41 puzzles)
 
@@ -20,5 +21,5 @@ Branch: jsdaily-v1 (local only, not pushed)
 - Not tried on a real phone or in Safari. The checks use Chrome at phone size, and one full game was played in Firefox.
 - Not deployed, so `wrangler.toml` and `public/_headers` are untested on Cloudflare.
 - `npm audit` lists 4 moderate warnings, all inside Astro's build tools. None of that code reaches visitors.
-- The puzzles run out after 65 days and then start again. Add new ones at the end of `puzzles/order.json` before that, because adding them later changes which puzzle belongs to which past day.
+- The puzzles run out after 66 days (on 18 February 2027 with the current first day) and then start again. Add new ones at the end of `puzzles/order.json` before that, because adding them later changes which puzzle belongs to which past day.
 - Anyone who looks in the browser's network tab can find the answers. See QUESTIONS.md.
