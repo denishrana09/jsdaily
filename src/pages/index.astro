@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Game from '../components/Game.astro';
+
+const description = 'A short piece of realistic JavaScript with one bug in it. Find the line, see why it breaks, and come back tomorrow for the next one.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'JSDaily',
+  url: Astro.site.href,
+  description,
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+<Base title="JSDaily: one JavaScript bug a day" description={description} jsonLd={jsonLd} current="today">
+  <div class="intro">
+    <h1>One JavaScript bug a day</h1>
+    <p>This code looks right, but one line is wrong. You have three tries to find it.</p>
+  </div>
+  <Game mode="today" />
+</Base>

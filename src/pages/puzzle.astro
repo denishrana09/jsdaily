@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Game from '../components/Game.astro';
+---
+<Base
+  noindex
+  title="A past bug from the JSDaily archive"
+  description="Play an earlier JSDaily puzzle: find the one wrong line in a short piece of JavaScript."
+  current="archive"
+>
+  <div class="intro">
+    <h1>From the archive</h1>
+    <p>One line is wrong. You have three tries. Past bugs don't change your streak.</p>
+  </div>
+  <Game mode="past" />
+</Base>

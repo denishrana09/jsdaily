@@ -1,0 +1,22 @@
+{
+  "title": "Monthly invoice export",
+  "difficulty": "easy",
+  "topic": "Async",
+  "file": "export-invoices.js",
+  "brief": "Makes a PDF of every invoice in a month, uploads them, then uploads a manifest listing where each PDF went. Returns how many were exported.",
+  "bugLine": 7,
+  "report": "The PDFs all arrive, but `manifest.json` is always an empty list and the job says it exported 0 invoices.",
+  "why": "`forEach` ignores the promise each `async` callback returns, so nothing waits for the uploads. The manifest is written while the first PDF is still being made.",
+  "example": {
+    "input": "a month with 2 invoices",
+    "expected": "a manifest with 2 entries, returns 2",
+    "actual": "an empty manifest, returns 0"
+  },
+  "fix": "Use a `for...of` loop, where `await` really does pause the function. If the order doesn't matter, `await Promise.all(invoices.map(...))` does them at the same time.",
+  "notes": {
+    "4": "The query is awaited, so `invoices` is a real array by the next line.",
+    "9": "`upload` is awaited here and its URL is used correctly. The trouble is who waits for this whole callback.",
+    "10": "Pushing to a `const` array is fine. `const` only stops you from reassigning it.",
+    "13": "This upload is awaited and the JSON is built correctly from whatever is in `manifest` at that moment."
+  }
+}

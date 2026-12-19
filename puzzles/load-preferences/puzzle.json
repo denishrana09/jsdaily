@@ -1,0 +1,22 @@
+{
+  "title": "Load user preferences",
+  "difficulty": "medium",
+  "topic": "Error handling",
+  "file": "preferences.js",
+  "brief": "Loads a user's saved settings. The app can't start without settings, so if anything at all goes wrong this must log a warning and return the defaults, never throw.",
+  "bugLine": 10,
+  "report": "During an outage a proxy answered 200 with an HTML page. The app crashed on start with a `SyntaxError` instead of using the defaults.",
+  "why": "`return response.json()` hands back a promise and leaves the `try` block straight away. If reading the body fails later, this `catch` is no longer watching and the error goes to the caller.",
+  "example": {
+    "input": "a 200 response whose body is not JSON",
+    "expected": "a warning, then the defaults",
+    "actual": "loadPreferences rejects with a SyntaxError"
+  },
+  "fix": "Write `return await response.json()`. Inside a `try` block that `await` matters: the function stays in the block until the promise settles.",
+  "notes": {
+    "5": "The request is awaited, so a network failure does land in the `catch`.",
+    "7": "A user with no saved settings gets a fresh copy of the defaults, which is sensible.",
+    "8": "`fetch` doesn't reject on a 500, so this check is needed. The error is caught below.",
+    "12": "Logging only the message is a choice. The caller still gets working settings."
+  }
+}

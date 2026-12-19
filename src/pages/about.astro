@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="About JSDaily, the daily JavaScript bug"
+  description="How JSDaily works: one short piece of JavaScript a day with a single real bug, three tries, and a plain explanation."
+  current="about"
+>
+  <div class="page-head">
+    <h1>About JSDaily</h1>
+    <p>Reading code is most of the job, and more of that code is now written by AI. It usually looks right. JSDaily is two minutes a day of practice at spotting when it isn't.</p>
+  </div>
+  <div class="prose">
+    <h2>How to play</h2>
+    <p>Read what the code is meant to do, then pick the line with the bug. You have three tries. After a wrong one you get a note on why that line is fine, and the bug report that led to the fix.</p>
+    <h2>What counts as a bug</h2>
+    <p>The code does the wrong thing for some real input. It is never a syntax error, a style choice or a spelling mistake. Every puzzle has a test that fails on the code you see and passes on the fix.</p>
+    <h2>Your streak</h2>
+    <p>A new bug arrives at midnight, your time. Finishing it keeps your streak going, whether or not you found the line. Bugs from the archive don't count towards it.</p>
+    <h2>Your data</h2>
+    <p>There are no accounts. Your results are saved in this browser only, so clearing its data also clears your streak.</p>
+    <div class="ways"><a class="btn" href="/">Play today's bug</a></div>
+  </div>
+</Base>

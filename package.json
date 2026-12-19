@@ -1,0 +1,28 @@
+{
+  "name": "jsdaily",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One JavaScript bug a day. Find the broken line, see why it breaks.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "images": "npm run build && node design/render.mjs",
+    "test:puzzles": "node --experimental-vm-modules --no-warnings test/puzzles.mjs",
+    "test:logic": "node --test test/logic.test.mjs",
+    "test:contrast": "node test/contrast.mjs",
+    "test:links": "node test/links.mjs",
+    "test:mobile": "node test/mobile.mjs",
+    "test:play": "node test/play.mjs",
+    "test": "npm run test:logic && npm run test:puzzles && npm run test:contrast",
+    "verify": "npm run build && npm test && npm run test:links && npm run test:mobile && npm run test:play"
+  },
+  "devDependencies": {
+    "astro": "^7.2.10",
+    "shiki": "^4.6.1"
+  }
+}

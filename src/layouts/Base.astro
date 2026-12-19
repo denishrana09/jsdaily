@@ -1,0 +1,104 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+
+/** Every page goes through here, so none can ship without its SEO tags. */
+const { title, description, noindex = false, jsonLd = null, current = null } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+// Made from design/og.html by design/render.mjs.
+const ogImage = new URL('/og.png', Astro.site).href;
+const ogImageAlt = 'JSDaily: one JavaScript bug a day. Find the line that breaks.';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="JSDaily" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogImageAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content={ogImageAlt} />
+
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <script is:inline>
+    // Blocking on purpose: a theme set after the first paint is a flash of the
+    // wrong colours on every page. `is:inline` stops Astro from deferring it.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('jsdaily.theme'); } catch (e) { /* private mode */ }
+      document.documentElement.dataset.theme =
+        saved === 'light' || saved === 'dark'
+          ? saved
+          : window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    })();
+  </script>
+
+  {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+  <slot name="head" />
+</head>
+<body>
+  <SiteHeader current={current} />
+  <main class="wrap">
+    <slot />
+  </main>
+  <footer class="site-foot">
+    <div class="wrap">One JavaScript bug a day. Free, no account, and your progress stays in this browser.</div>
+  </footer>
+
+  <script is:inline>
+    // Runs every [data-theme-toggle] button.
+    (function () {
+      var KEY = 'jsdaily.theme';
+      var root = document.documentElement;
+
+      function label() {
+        var dark = root.dataset.theme === 'dark';
+        var text = dark ? 'Switch to light theme' : 'Switch to dark theme';
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+          b.setAttribute('aria-label', text);
+          b.setAttribute('title', text);
+          b.setAttribute('aria-pressed', String(!dark));
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('[data-theme-toggle]')) return;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        // Only a click is saved. Until then the system setting is followed live.
+        try { localStorage.setItem(KEY, root.dataset.theme); } catch (err) { /* private mode */ }
+        label();
+      });
+
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function (e) {
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (err) { /* private mode */ }
+        if (saved) return;
+        root.dataset.theme = e.matches ? 'light' : 'dark';
+        label();
+      });
+
+      label();
+    })();
+  </script>
+</body>
+</html>

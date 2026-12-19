@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { ORDER, loadPuzzle } from '../lib/puzzles.js';
+
+// Only titles and difficulty. The list itself is drawn in the browser, because
+// only the browser knows which days are in the past.
+const puzzles = await Promise.all(ORDER.map(loadPuzzle));
+const list = puzzles.map(({ title, difficulty }) => [title, difficulty]);
+---
+<Base
+  title="Archive of past bugs | JSDaily"
+  description="Every JavaScript bug JSDaily has run so far. Play the ones you missed; they don't change your streak."
+  current="archive"
+>
+  <div class="page-head">
+    <h1>Past bugs</h1>
+    <p data-summary>Play any you missed. They don't change your streak.</p>
+  </div>
+  <ol class="past" data-past data-puzzles={JSON.stringify(list)}></ol>
+  <noscript><p class="notice">The archive needs JavaScript to know today's date where you are.</p></noscript>
+</Base>
+
+<script>
+  import '../scripts/archive.js';
+</script>

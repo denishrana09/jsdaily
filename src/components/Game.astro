@@ -1,0 +1,45 @@
+---
+import { ORDER } from '../lib/puzzles.js';
+
+/**
+ * The frame of the game. Which puzzle goes in it depends on the player's own
+ * date, which a static build can't know, so src/scripts/game.js fills it in.
+ * `mode` is "today" (home page) or "past" (/puzzle/?n=12).
+ */
+const { mode } = Astro.props;
+---
+<div class="loading" data-game={mode} data-count={ORDER.length}>
+  <div class="notice" data-notice hidden></div>
+  <div class="puzzle-head">
+    <div class="leaf" data-leaf aria-hidden="true"><b>&nbsp;</b><span>&nbsp;</span></div>
+    <div>
+      <h2 data-title>Loading the puzzle…</h2>
+      <p class="meta" data-meta>&nbsp;</p>
+      <p class="brief" data-brief></p>
+    </div>
+  </div>
+
+  <form class="play" data-form>
+    <fieldset class="code">
+      <legend class="sr-only">Which line has the bug?</legend>
+      <div class="file" data-file>&nbsp;</div>
+      <div class="rows" data-rows></div>
+    </fieldset>
+    <div class="side">
+      <div class="actions" data-actions>
+        <div class="status">
+          <span data-status role="status">Tap the line you think is wrong.</span>
+          <span class="tries" data-tries></span>
+        </div>
+        <button class="btn" type="submit" data-submit disabled>Pick a line</button>
+        <p class="keys">Keyboard: <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to check.</p>
+      </div>
+      <section class="result" data-result aria-label="Result" hidden></section>
+    </div>
+  </form>
+  <noscript><p class="notice">The puzzle needs JavaScript. It would be an odd site without it.</p></noscript>
+</div>
+
+<script>
+  import '../scripts/game.js';
+</script>

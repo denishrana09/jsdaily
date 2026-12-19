@@ -1,0 +1,22 @@
+{
+  "title": "Payment reminder",
+  "difficulty": "medium",
+  "topic": "Dates",
+  "file": "payment-reminder.js",
+  "brief": "Writes the reminder a customer sees in their browser. If an invoice is due on a weekend, the customer has until the following Monday.",
+  "bugLine": 5,
+  "report": "Customers in New York are told a due date one day too early. Nobody in the Berlin office can reproduce it.",
+  "why": "A date with no time, like `'2026-03-04'`, is read as midnight in UTC. The rest of the function uses local time, and in New York that moment is still the evening of 3 March.",
+  "example": {
+    "input": "dueDate '2026-03-04', browser in New York",
+    "expected": "Wednesday, March 4",
+    "actual": "Tuesday, March 3"
+  },
+  "fix": "Add a time with no zone, as in `2026-03-04T00:00`. JavaScript reads that form as local time, so the day stays the same everywhere.",
+  "notes": {
+    "6": "`getDay()` gives the local weekday, 0 for Sunday to 6 for Saturday. That is the right method here.",
+    "8": "Saturday plus two days is Monday, and `setDate` copes with going past the end of the month.",
+    "9": "Sunday plus one day is Monday. `weekday` was read before any change, so both lines can't run.",
+    "11": "The options are valid, and `en-US` only sets the language and order, not the time zone."
+  }
+}
