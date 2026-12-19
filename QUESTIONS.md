@@ -2,10 +2,8 @@
 
 Each has a default already in place, so nothing is blocked.
 
-1. **When is launch day?** I set bug #1 to 15 December 2026, so a first visitor has a few past bugs to play. Every day before you launch uses up a puzzle. Change `FIRST_DAY` in `src/lib/day.js` just before launch, and never after it, because saved progress is stored by bug number.
-2. **Should a wrong answer break the streak?** I chose no: finishing the puzzle keeps it. The streak is there to bring people back, and losing it to a hard puzzle could do the opposite.
-3. **Are three tries right?** I chose three, with a note after each miss and the bug report after the first.
-4. **Which analytics tool?** Nothing is sent today. The two events are ready in `src/lib/track.js`.
-5. **What happens to www.jsdaily.org?** `wrangler.toml` only covers `jsdaily.org`. I didn't touch DNS. You probably want a redirect from www.
-6. **Is GitLab Pages still in use?** I removed `.gitlab-ci.yml`, because it copied `public/` to GitLab Pages and that folder now holds only icons. If you want pushes to deploy to Cloudflare, that needs a new job and a Cloudflare token.
-7. **Is it fine that answers can be found?** The site is static, so someone who opens the browser's network tab can read the day's answer, or load a later puzzle. Stopping that needs a server.
+1. **Should a finished bug be playable again?** I chose no: opening it shows your result and the explanation. So a replay can never change a score or a streak.
+2. **Should analytics count page views too?** I chose no, and send only the three things you listed. That means you'll see how many people finish a bug, but not how many open the site and leave. To count visits, remove the `autoTrack` line in `src/lib/track.js` and add page views to the "Your data" text in `src/pages/about.astro`.
+3. **Is it right that the home page moves on at once?** After a player finishes a bug, opening the home page again shows the next one, even on the same day, because you asked for the lowest unfinished bug. The "today's bug is done" message is only with the result.
+4. **Should a push to GitLab deploy by itself?** I chose yes in `DEPLOY.md`, with Cloudflare reading the GitLab project. It only builds, so run `npm run verify` before you push.
+5. **Is BigRock still where you manage the domain?** Its nameservers are the ones in use today, so `DEPLOY.md` assumes it.

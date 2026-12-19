@@ -1,24 +1,28 @@
 # JSDaily progress
 
-Started: 2026-12-19 15:35 (IST). Stop after about 16:35.
-Branch: jsdaily-v1 (local only, not pushed)
+Last updated: 2026-12-19
+Branch: jsdaily-v1 (local only, not pushed or deployed)
 
 ## Done
-- Playable site: today, archive, about, 404, share, streak, countdown, light and dark
-- 66 puzzles in order. Each has a test, and 2 fresh agents each solved it without the answer (132 of 132 right)
-- The 5 weakest puzzles replaced with stronger ones
-- Tests for dates, streaks and grading, plus browser checks at phone and desktop sizes
-- A fresh clone installs, builds and passes every check (last tried with 65 puzzles, before the final swap)
-- Explanations fact-checked by separate agents running the code. For the 6 newest puzzles only the examples were re-checked after the author
-- Played as a first-time visitor on a phone and a laptop
+- 50 numbered bugs, all open from the start, each with its own page at `/bugs/1/` to `/bugs/50/`
+- Home page with the next unfinished bug, a list of all bugs, a finish screen, about and 404 pages
+- Streaks by calendar day: any bug counts, once
+- 16 more puzzles held back for the next set, tested with the others
+- Umami analytics, built in but off, with privacy text on the About page that follows the setting
+- `DEPLOY.md` for Cloudflare, the domain, www, and switching off GitLab Pages
+- Every puzzle was solved by 2 fresh agents without the answer, and the explanations were checked by running the code
+
+## Tested
+- `npm run verify`: date, streak and grading rules, all 66 puzzles, links and head tags, every bug played at phone width, whole visits in Chrome, and analytics on and off
+- Screenshots at phone and laptop size, in light and dark
 
 ## Next
-- Answer QUESTIONS.md, set `FIRST_DAY`, then deploy
-- Let a few real developers play. The difficulty labels are a guess: the solvers were AI agents and found most puzzles easy
+- Follow `DEPLOY.md`
+- Let a few real developers play before you tell many people. After launch the order can't change, and the difficulty labels are a guess: the solvers were AI agents and found most puzzles easy
 
 ## Known problems
-- Not tried on a real phone or in Safari. The checks use Chrome at phone size, and one full game was played in Firefox.
+- Not tried on a real phone or in Safari. The checks use Chrome at phone size.
 - Not deployed, so `wrangler.toml` and `public/_headers` are untested on Cloudflare.
-- `npm audit` lists 4 moderate warnings, all inside Astro's build tools. None of that code reaches visitors.
-- The puzzles run out after 66 days (on 18 February 2027 with the current first day) and then start again. Add new ones at the end of `puzzles/order.json` before that, because adding them later changes which puzzle belongs to which past day.
-- Anyone who looks in the browser's network tab can find the answers. See QUESTIONS.md.
+- No event has been sent to a real Umami account. The real Umami script was run once with its requests caught on this machine, and it sent what the About page says.
+- `npm audit` listed 4 moderate warnings, all inside Astro's build tools. None of that code reaches visitors.
+- Anyone who opens the browser's developer tools can find the answers. That's accepted: the site has no server.
