@@ -3,7 +3,7 @@
   "difficulty": "medium",
   "topic": "Error handling",
   "file": "preferences.js",
-  "brief": "Loads a user's saved settings. The app can't start without settings, so if anything at all goes wrong this must log a warning and return the defaults, never throw.",
+  "brief": "Loads a user's saved settings. A 404 only means they haven't saved any yet. The app can't start without settings, so if loading goes wrong in any way this must log a warning and return the defaults, never throw.",
   "bugLine": 10,
   "report": "During an outage a proxy answered 200 with an HTML page. The app crashed on start with a `SyntaxError` instead of using the defaults.",
   "why": "`return response.json()` hands back a promise and leaves the `try` block straight away. If reading the body fails later, this `catch` is no longer watching and the error goes to the caller.",

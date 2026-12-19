@@ -111,7 +111,7 @@ function drawStatus() {
   el.submit.disabled = playing && !line;
   el.submit.textContent = !playing ? 'See why it breaks' : line ? `Check line ${line}` : 'Pick a line';
   if (!playing) {
-    el.status.textContent = game.status === 'won' ? `Line ${puzzle.bugLine}. You found it.` : `It was line ${puzzle.bugLine}.`;
+    el.status.textContent = game.status === 'won' ? `Line ${game.guesses.at(-1)}. You found it.` : `It was line ${puzzle.bugLine}.`;
   } else if (used) {
     const left = triesLeft(game);
     el.status.textContent = `Not line ${game.guesses.at(-1)}. ${left === 1 ? 'Last try.' : `${left} tries left.`}`;
@@ -214,10 +214,15 @@ function finish(animate = false) {
 
   const heading = game.status === 'lost' ? 'This one got away'
     : ['Found it first try', 'Found it second try', 'Found it, last try'][game.guesses.length - 1];
+  // Some bugs can fairly be pinned on either of two lines.
+  const last = game.guesses.at(-1);
+  const other = game.status === 'won' && last !== puzzle.bugLine;
+  if (other) rowOf(last).classList.add('found');
   const { input, expected, actual } = puzzle.example;
   el.result.innerHTML = `
     <h2 tabindex="-1">${heading}</h2>
-    <h3>What goes wrong on line ${puzzle.bugLine}</h3>
+    ${other ? `<p>Line ${last} is a fair answer too. The fix here changes line ${puzzle.bugLine}, but it is the same bug.</p>` : ''}
+    <h3>What goes wrong${other ? '' : ` on line ${puzzle.bugLine}`}</h3>
     <p>${puzzle.why}</p>
     <dl>
       <div><dt>With</dt><dd>${input}</dd></div>

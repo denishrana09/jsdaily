@@ -5,6 +5,9 @@
   "file": "typing-indicator.js",
   "brief": "Keeps the \"Ana is typing\" line in a chat room up to date. The server sends `typing` while someone writes, `paused` when they stop or leave, and `message` when they send. Names are unique in a room, and your own events don't count.",
   "bugLine": 9,
+  "alsoAccept": [
+    8
+  ],
   "report": "Ana was still writing, but \"Ana is typing\" disappeared as soon as Ben sent his message.",
   "why": "`indexOf()` returns `-1` when the name isn't in the list, and `splice(-1, 1)` removes the last item. Ben paused before he sent, so he was already off the list and Ana was removed instead.",
   "example": {

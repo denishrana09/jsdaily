@@ -5,6 +5,9 @@
   "file": "use-temperature-chart.js",
   "brief": "Feeds a live chart with the last 20 minutes of temperatures. Two buttons zoom between 5 and 160 minutes, and the chart may take up to a second to catch up. `getReadings()` returns everything since the page opened, straight from memory.",
   "bugLine": 16,
+  "alsoAccept": [
+    14
+  ],
   "report": "I zoomed out to 40 minutes. The label changed to 40, but the chart still shows only the last 20, however long I wait.",
   "why": "Every render makes a new `redraw` that sees that render's `minutes`. With `[]` the effect runs only after the first render, so the timer keeps calling the first `redraw`, where `minutes` is always 20.",
   "example": {
@@ -16,7 +19,6 @@
   "notes": {
     "9": "A minute is 60,000 ms, so this gives the right starting time for the `minutes` it reads.",
     "10": "`filter` makes a new array each time, so React sees a change and the chart moves on.",
-    "14": "Passing `redraw` without calling it is right, and once a second matches the description.",
     "15": "The effect returns a cleanup function, so the timer stops when the chart goes away.",
     "19": "The function form of `setMinutes` always starts from the newest value, even after two quick clicks."
   }

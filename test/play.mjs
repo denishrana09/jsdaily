@@ -165,6 +165,16 @@ await guessLine(second.bugLine);
 check('finishing it just after midnight still counts', (await text('.streak b')) === '1 day in a row');
 await shot('phone-midnight', true);
 
+const twoAnswers = order.findIndex((_, i) => metaOf(i).alsoAccept?.length);
+await reset();
+await go(`/${fakeDay(twoAnswers + 1)}`);
+await guessLine(metaOf(twoAnswers).alsoAccept[0]);
+check('a second fair line wins too, and says so', (await text('.result')).includes('is a fair answer too'));
+await shot('phone-other-line', true);
+await reset();
+await go(`/?date=${keyForNumber(2)}T12:00`);
+await guessLine(second.bugLine);
+
 /* ---------- the archive ---------- */
 
 await go(`/archive/${fakeDay(4)}`, `document.querySelector('.past li')`);
