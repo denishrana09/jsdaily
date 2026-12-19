@@ -1,65 +1,66 @@
-import { countdown, indexFor, keyForNumber, keyFromSerial, numberFor, serialOf } from '../lib/day.js';
+import { dayKey } from '../lib/day.js';
 import { MAX_TRIES, guess, newGame, shareText, triesLeft } from '../lib/grade.js';
-import { bestStreak, browserStorage, daysPlayed, lastWeek, load, record, save, streak } from '../lib/store.js';
+import { fixHtml, leafHtml, metaText, rowsHtml } from '../lib/render.js';
+import {
+  bestStreak, browserStorage, finishedDays, isFinished, lastWeek, load, nextBug, record, save, streak,
+} from '../lib/store.js';
 import { track } from '../lib/track.js';
-import { leafHtml, longDate } from './leaf.js';
-import { link, now } from './now.js';
+import { showFinish } from './finish.js';
+import { keepDate, now } from './now.js';
+import { SITE, share } from './share.js';
 
 const root = document.querySelector('[data-game]');
 const el = Object.fromEntries(
   ['notice', 'leaf', 'title', 'meta', 'brief', 'form', 'file', 'rows', 'actions', 'status', 'tries', 'submit', 'result']
     .map((name) => [name, root.querySelector(`[data-${name}]`)]));
 
-const isDaily = root.dataset.game === 'today';
 const count = Number(root.dataset.count);
-const openedOn = numberFor(now());
-const asked = Number(new URLSearchParams(location.search).get('n'));
-const n = isDaily ? openedOn : asked;
+const built = Number(root.dataset.n); // the bug already in the page
+
+let memory;  // used when the browser won't let us save
+const readData = () => memory ?? load(browserStorage());
+
+/** The home page plays the lowest unfinished bug, and has none once all are done. */
+const n = root.dataset.game === 'home' ? nextBug(readData(), count) : built;
 
 let puzzle;
 let game;
-let memory;  // used when the browser won't let us save
-
-const readData = () => memory ?? load(browserStorage());
 
 /* ---------- starting ---------- */
 
 async function start() {
-  if (!isDaily) {
-    if (asked === openedOn) return location.replace(link('/'));
-    if (!Number.isInteger(asked) || asked < 1 || asked > openedOn) return showMissing();
+  if (n === null) {
+    root.remove();
+    showFinish(readData(), count);
+    return keepDate();
   }
+  if (n !== built) root.classList.add('loading');
   try {
-    const response = await fetch(`/data/${indexFor(n, count)}.json`);
+    const response = await fetch(`/data/${n}.json`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     puzzle = await response.json();
   } catch {
     return showProblem();
   }
+  if (n !== built) drawPuzzle();
   game = readData().games[n] ?? newGame();
   root.classList.remove('loading');
-  drawPuzzle();
   // A saved game is drawn as it was left, without the animations.
   game.guesses.forEach((line, i) => {
     const won = game.status === 'won' && i === game.guesses.length - 1;
     if (!won) drawMiss(line, i);
   });
   drawStatus();
-  if (game.status !== 'playing') finish();
-}
-
-function showMissing() {
-  root.classList.remove('loading');
-  el.title.textContent = 'This bug is not out yet';
-  el.brief.innerHTML = `Try <a href="${link('/')}">today's bug</a> or pick one from <a href="${link('/archive/')}">the archive</a>.`;
-  el.leaf.remove();
-  el.form.remove();
+  if (isFinished(game)) finish();
+  keepDate();
+  root.dataset.ready = '';
 }
 
 function showProblem() {
   root.classList.remove('loading');
   el.title.textContent = 'The puzzle did not load';
   el.brief.textContent = 'Check your connection, then try again.';
+  el.meta.textContent = '';
   el.leaf.remove();
   el.form.hidden = true;
   notice('', 'Try again', () => location.reload());
@@ -75,26 +76,13 @@ function notice(text, label, action) {
 
 /* ---------- drawing the puzzle ---------- */
 
-function rowHtml({ html, indent }, number) {
-  return `<span class="no" aria-hidden="true">${number}</span><code class="src" style="--in:${indent}">${html}</code>`;
-}
-
 function drawPuzzle() {
-  const key = keyForNumber(n);
-  el.leaf.innerHTML = leafHtml(key);
+  el.leaf.innerHTML = leafHtml(n);
   el.title.textContent = puzzle.title;
-  el.meta.innerHTML = `Bug #${n}, ${puzzle.difficulty}<span class="date">, ${longDate(key)}</span>`;
+  el.meta.textContent = metaText(puzzle, n, count);
   el.brief.innerHTML = puzzle.brief;
   el.file.textContent = puzzle.file;
-  // Each line is a label around a radio button. That gives arrow keys, Enter to
-  // submit and screen reader support without any script.
-  el.rows.innerHTML = puzzle.lines.map((line, i) => (line.pick
-    ? `<label class="row pick" data-line="${i + 1}"><input type="radio" name="line" value="${i + 1}" aria-label="Line ${i + 1}">${rowHtml(line, i + 1)}</label>`
-    : `<div class="row" data-line="${i + 1}">${rowHtml(line, i + 1)}</div>`)).join('');
-  // aria-label replaces a label's text, so put the code in it as well.
-  el.rows.querySelectorAll('input').forEach((input) => {
-    input.setAttribute('aria-label', `Line ${input.value}: ${input.parentNode.querySelector('.src').textContent}`);
-  });
+  el.rows.innerHTML = rowsHtml(puzzle.lines);
 }
 
 const rowOf = (line) => el.rows.querySelector(`[data-line="${line}"]`);
@@ -102,7 +90,7 @@ const picked = () => Number(el.rows.querySelector('input:checked')?.value ?? 0);
 
 function drawStatus() {
   const used = game.guesses.length;
-  const playing = game.status === 'playing';
+  const playing = !isFinished(game);
   el.tries.innerHTML = Array.from({ length: MAX_TRIES }, (_, i) => {
     const state = i >= used ? '' : game.status === 'won' && i === used - 1 ? 'hit' : 'miss';
     return `<i class="${state}"></i>`;
@@ -146,12 +134,12 @@ function reveal(node) {
 
 /* ---------- playing ---------- */
 
-el.rows.addEventListener('change', drawStatus);
+el.rows.addEventListener('change', () => { if (game) drawStatus(); });
 
 el.form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!game) return;
-  if (game.status !== 'playing') {
+  if (isFinished(game)) {
     const heading = el.result.querySelector('h2');
     heading.focus({ preventScroll: true });
     el.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -162,27 +150,28 @@ el.form.addEventListener('submit', (event) => {
   play(line);
 });
 
+/** True if this bug has moved on since it was drawn here. */
+const isStale = (data) =>
+  String(data.games[n]?.guesses ?? []) !== String(game.guesses);
+
 function play(line) {
   // Read again first: the same puzzle may have been played in another tab.
   const data = readData();
-  const saved = data.games[n];
-  if (saved && saved.guesses.length > game.guesses.length) return location.reload();
+  if (isStale(data)) return location.reload();
 
   game = guess(game, puzzle, line);
-  const time = now();
-  let next = record(data, n, game, {
-    today: keyFromSerial(serialOf(time)),
-    todayNumber: numberFor(time),
-    openedAsToday: isDaily,
-  });
-  const done = game.status !== 'playing';
+  let next = record(data, n, game, dayKey(now()));
+  const done = isFinished(game);
 
   if (done) {
-    track('puzzle_finished', { n, found: game.status === 'won', tries: game.guesses.length, daily: next.games[n].onTime });
-    if (daysPlayed(next) >= 3 && !next.sent.includes('played_3_days')) {
-      next = { ...next, sent: [...next.sent, 'played_3_days'] };
-      track('played_3_days');
-    }
+    track('puzzle_finished', { bug: n, found: game.status === 'won', tries: game.guesses.length });
+    const once = (key, ...event) => {
+      if (next.sent.includes(key)) return;
+      next = { ...next, sent: [...next.sent, key] };
+      track(...event);
+    };
+    if (finishedDays(next).size >= 3) once('played_3_days', 'played_3_days');
+    if (nextBug(next, count) === null) once(`finished_all_${count}`, 'finished_all', { bugs: count });
   }
   if (memory || !save(browserStorage(), next)) memory = next;
 
@@ -215,9 +204,8 @@ function finish(animate = false) {
   puzzle.removed.forEach((line) => rowOf(line).classList.add('bug'));
   // Last first, so each new line lands below its own row.
   [...puzzle.added].reverse().forEach((line) => {
-    const row = `<div class="row new"><span class="no" aria-label="Fixed line">+</span><code class="src" style="--in:${line.indent}">${line.html}</code></div>`;
-    if (line.after) rowOf(line.after).insertAdjacentHTML('afterend', row);
-    else el.rows.insertAdjacentHTML('afterbegin', row);
+    if (line.after) rowOf(line.after).insertAdjacentHTML('afterend', fixHtml(line));
+    else el.rows.insertAdjacentHTML('afterbegin', fixHtml(line));
   });
   if (animate) {
     el.rows.querySelectorAll('.new').forEach((row) => row.classList.add('pop'));
@@ -245,12 +233,11 @@ function finish(animate = false) {
     <button class="btn share" type="button" data-share>Share your result</button>
     <span class="shared" data-shared role="status"></span>
     <div class="week" data-week></div>
-    <p class="next" data-next></p>`;
+    <div class="next" data-next></div>`;
   el.result.hidden = false;
   hideActionsIfWide();
-  el.result.querySelector('[data-share]').addEventListener('click', share);
-  drawWeek();
-  tick();
+  el.result.querySelector('[data-share]').addEventListener('click', shareResult);
+  drawProgress();
   if (animate) {
     // On a wide screen the result sits beside the code, so its heading comes first.
     // Measured last, once the panel has its full height.
@@ -266,64 +253,55 @@ function hideActionsIfWide() {
   el.actions.hidden = !matchMedia('(max-width: 900px)').matches;
 }
 
-function drawWeek() {
-  const time = now();
-  const today = numberFor(time);
+/** The parts of the result that depend on today and on the other bugs. */
+function drawProgress() {
   const data = readData();
+  const today = dayKey(now());
   const days = streak(data, today);
-  const best = bestStreak(data);
-  const words = { won: 'found', lost: 'played, not found', missed: 'not played', none: 'before the first bug' };
+  const best = bestStreak(data, today);
+  const words = { won: 'bug found', lost: 'played, not found', missed: 'not played' };
   el.result.querySelector('[data-week]').innerHTML = `
     <div class="streak"><b>${days === 0 ? 'No streak yet' : `${days} day${days === 1 ? '' : 's'} in a row`}</b>
       ${best > 1 ? `<span>Best: ${best}</span>` : ''}</div>
-    <ul class="days">${lastWeek(data, today, keyFromSerial(serialOf(time))).map((day) => {
-      const date = new Date(`${day.key}T12:00`);
-      const mark = day.state === 'won' ? '✓' : day.state === 'lost' ? '✗' : '';
-      return `<li class="${day.state}"><i aria-hidden="true">${mark}</i><span aria-hidden="true">${date.toLocaleDateString('en', { weekday: 'narrow' })}</span><span class="sr-only">${longDate(day.key)}: ${words[day.state]}</span></li>`;
+    <ul class="days">${lastWeek(data, today).map(({ day, state }) => {
+      const date = new Date(`${day}T12:00`);
+      const mark = state === 'won' ? '✓' : state === 'lost' ? '✗' : '';
+      const name = date.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' });
+      return `<li class="${state}"><i aria-hidden="true">${mark}</i><span aria-hidden="true">${date.toLocaleDateString('en', { weekday: 'narrow' })}</span><span class="sr-only">${name}: ${words[state]}</span></li>`;
     }).join('')}</ul>`;
+
+  const next = nextBug(data, count);
+  const doneToday = finishedDays(data).has(today);
+  el.result.querySelector('[data-next]').innerHTML = next === null
+    ? `<p>That's all ${count} bugs finished.</p><a class="btn plain" href="/">See all your results</a>`
+    : `<p>${doneToday
+      ? "Today's bug is done. Come back tomorrow to keep your streak, or carry on now."
+      : "You haven't played today's bug yet."}</p>
+      <a class="btn plain" href="/bugs/${next}/">Play bug ${next}</a>`;
+  keepDate();
 }
 
-async function share() {
-  const out = el.result.querySelector('[data-shared]');
+function shareResult() {
+  const data = readData();
+  const today = dayKey(now());
   const text = shareText({
-    n, game, url: 'https://jsdaily.org',
-    streak: isDaily ? streak(readData(), numberFor(now())) : 0,
+    n, game, url: `${SITE}/bugs/${n}/`,
+    streak: data.games[n]?.day === today ? streak(data, today) : 0,
   });
-  // The share sheet is for phones. On a computer, pasting is quicker.
-  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ text }); return; } catch (error) {
-      if (error.name === 'AbortError') return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    out.textContent = `Copied. Paste it anywhere:\n${text}`;
-  } catch {
-    out.textContent = `Copy this:\n${text}`;
-  }
+  return share(text, el.result.querySelector('[data-shared]'));
 }
 
-/* ---------- midnight ---------- */
+/* ---------- coming back to an open tab ---------- */
 
-function tick() {
-  const time = now();
-  const next = el.result.querySelector('[data-next]');
-  if (next) {
-    next.innerHTML = isDaily
-      ? (numberFor(time) === openedOn
-        ? `Next bug in <b>${countdown(time)}</b>. Until then, try <a href="${link('/archive/')}">past bugs</a>.`
-        : `<a href="${link('/')}">The next bug is ready</a>.`)
-      : `<a href="${link('/archive/')}">More past bugs</a> or <a href="${link('/')}">today's bug</a>.`;
-  }
-  if (isDaily && game && numberFor(time) !== openedOn && el.notice.hidden) {
-    // Nothing to lose yet, so just move on. Otherwise let them finish.
-    if (!game.guesses.length && document.visibilityState === 'visible' && !picked()) return location.reload();
-    notice('A new day has started, and so has a new bug.', 'Play it', () => location.reload());
-  }
+/** Bugs may have been played elsewhere since, or a new day may have started. */
+function refresh() {
+  if (!game) return; // still loading, or showing the finish screen
+  if (isStale(readData())) return location.reload();
+  if (isFinished(game)) drawProgress();
 }
 
-setInterval(tick, 1000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
-window.addEventListener('resize', () => { if (game && game.status !== 'playing') hideActionsIfWide(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+window.addEventListener('pageshow', (event) => { if (event.persisted) refresh(); });
+window.addEventListener('resize', () => { if (game && isFinished(game)) hideActionsIfWide(); });
 
 start();

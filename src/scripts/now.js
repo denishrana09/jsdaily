@@ -1,5 +1,5 @@
 // The current time. On localhost, ?date=2027-01-03 (or ?date=2027-01-03T23:59:50)
-// pretends it is another day, for trying puzzles before they come out.
+// pretends it is another day, for trying out streaks.
 
 const asked = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
   ? new URLSearchParams(location.search).get('date')
@@ -9,6 +9,10 @@ const shift = start && !Number.isNaN(start.getTime()) ? start - Date.now() : 0;
 
 export const now = () => new Date(Date.now() + shift);
 
-/** Keeps ?date= on links while it is in use. */
-export const link = (href) =>
-  shift ? `${href}${href.includes('?') ? '&' : '?'}date=${encodeURIComponent(asked)}` : href;
+/** Keeps ?date= on the links of a page while it is in use. */
+export function keepDate() {
+  if (!shift) return;
+  document.querySelectorAll('a[href^="/"]:not([href*="?"])').forEach((a) => {
+    a.setAttribute('href', `${a.getAttribute('href')}?date=${encodeURIComponent(asked)}`);
+  });
+}

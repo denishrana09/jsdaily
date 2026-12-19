@@ -14,7 +14,6 @@
 import process from 'node:process';
 import { openChrome, findBrowser, until, GREEN, RED, DIM, OFF } from './chrome.mjs';
 import { readFileSync } from 'node:fs';
-import { keyForNumber } from '../src/lib/day.js';
 
 const order = JSON.parse(readFileSync(new URL('../puzzles/order.json', import.meta.url), 'utf8'));
 
@@ -81,7 +80,7 @@ const small = [];
 async function open(path) {
   await send('Page.navigate', { url: 'about:blank' });
   await send('Page.navigate', { url: base + path });
-  if (!(await until(evaluate, `location.href !== 'about:blank' && document.readyState === 'complete' && !document.querySelector('.loading')`))) {
+  if (!(await until(evaluate, `location.href !== 'about:blank' && document.readyState === 'complete' && (!document.querySelector('[data-game]') || document.querySelector('[data-ready]'))`))) {
     bad.push(`${path} did not finish loading`);
   }
 }
@@ -94,8 +93,7 @@ async function measure(name) {
   }
 }
 
-const last = keyForNumber(order.length);
-const paths = ['/', `/archive/?date=${last}`, '/about/', '/404.html'];
+const paths = ['/', '/bugs/', '/about/', '/404.html'];
 // The browser profile is kept between runs, so forget the puzzles played last time.
 await open('/');
 await evaluate('JSON.stringify((localStorage.clear(), 1))');
@@ -106,7 +104,7 @@ for (const path of paths) {
 
 for (const [i, slug] of order.entries()) {
   const { bugLine } = JSON.parse(readFileSync(new URL(`../puzzles/${slug}/puzzle.json`, import.meta.url), 'utf8'));
-  await open(`/?date=${keyForNumber(i + 1)}`);
+  await open(`/bugs/${i + 1}/`);
   await measure(slug);
   // WCAG 2.2 asks for 24px. Lines of code are stacked with no gap, so aim higher.
   const height = await evaluate(`JSON.stringify(Math.min(...[...document.querySelectorAll('.row.pick')].map((r) => r.offsetHeight)))`);
@@ -115,6 +113,11 @@ for (const [i, slug] of order.entries()) {
   if (!(await until(evaluate, `document.querySelector('.result h2')`))) bad.push(`${slug} has no result`);
   await measure(`${slug}, solved,`);
 }
+
+// Every bug has now really been played, so the home page is the finish screen.
+await open('/');
+if (!(await until(evaluate, `document.querySelector('[data-finish] h1')`))) bad.push('no finish screen after every bug');
+await measure('the finish screen');
 
 await server.stop();
 

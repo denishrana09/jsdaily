@@ -56,25 +56,41 @@ check('every internal link resolves', broken.length === 0,
 
 /* ---------- sitemap, robots and the 404 page ---------- */
 
-const PAGES = ['/', '/archive/', '/about/'];
+const order = JSON.parse(readFileSync(new URL('../puzzles/order.json', import.meta.url), 'utf8'));
+const bugPages = order.map((_, i) => `/bugs/${i + 1}/`);
+const PAGES = ['/', '/bugs/', '/about/', ...bugPages];
 const sitemap = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
 const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-check('the sitemap lists the three main pages and nothing else', listed.join() === PAGES.join(), listed.join());
+check('the sitemap lists the main pages and one page per bug, and nothing else', listed.join() === PAGES.join(), listed.join());
 check('every page in it was built', listed.every(resolves));
 check('robots.txt was written', existsSync(join(DIST, 'robots.txt')));
 
-for (const name of ['404.html', 'puzzle/index.html']) {
-  const html = existsSync(join(DIST, name)) ? readFileSync(join(DIST, name), 'utf8') : '';
-  check(`${name} was built and is noindex`, /<meta name="robots" content="noindex">/.test(html));
-}
+const page = (path) => {
+  const file = join(DIST, path);
+  return existsSync(file) ? readFileSync(file, 'utf8') : '';
+};
+const NOINDEX = /<meta name="robots" content="noindex">/;
+check('404.html was built and is noindex', NOINDEX.test(page('404.html')));
 
 /* ---------- puzzles ---------- */
 
-const order = JSON.parse(readFileSync(new URL('../puzzles/order.json', import.meta.url), 'utf8'));
-check('every puzzle has a data file', order.every((_, i) => existsSync(join(DIST, 'data', `${i}.json`))));
+const folders = readdirSync(new URL('../puzzles', import.meta.url), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+const metas = folders.map((slug) => JSON.parse(readFileSync(new URL(`../puzzles/${slug}/puzzle.json`, import.meta.url), 'utf8')));
+const titleOf = (slug) => metas[folders.indexOf(slug)].title;
 
-// The pages themselves must not carry answers: those arrive only for the day asked for.
-const metas = order.map((slug) => JSON.parse(readFileSync(new URL(`../puzzles/${slug}/puzzle.json`, import.meta.url), 'utf8')));
+check('every bug has a data file, and no held back puzzle does',
+  readdirSync(join(DIST, 'data')).length === order.length
+  && order.every((slug, i) => JSON.parse(page(`data/${i + 1}.json`) || '{}').title === titleOf(slug)));
+check('every bug has its own page, with its title and code, open to search engines', order.every((slug, i) => {
+  const html = page(`bugs/${i + 1}/index.html`);
+  return html.includes(`<link rel="canonical" href="https://jsdaily.org/bugs/${i + 1}/">`)
+    && html.includes(titleOf(slug)) && html.includes('class="row pick"') && !NOINDEX.test(html);
+}));
+check('the home page has bug 1 in it already', page('index.html').includes(titleOf(order[0])));
+const held = folders.filter((slug) => !order.includes(slug));
+check(`none of the ${held.length} held back puzzles is on the site`,
+  held.every((slug) => htmlFiles.every((file) => !readFileSync(file, 'utf8').includes(titleOf(slug)))));
 check('no page contains an answer', htmlFiles.every((file) => {
   const html = readFileSync(file, 'utf8');
   return metas.every((p) => !html.includes(p.why.slice(0, 40)));

@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Game from '../../components/Game.astro';
+import { ORDER, loadPuzzle, shortBrief } from '../../lib/puzzles.js';
+
+export const getStaticPaths = () =>
+  ORDER.map((slug, i) => ({ params: { n: String(i + 1) }, props: { n: i + 1, slug } }));
+
+const { n, slug } = Astro.props;
+const { title } = await loadPuzzle(slug);
+---
+<Base
+  title={`JavaScript bug #${n}: ${title} | JSDaily`}
+  description={`Find the one wrong line. ${shortBrief(slug)}`}
+  current="bugs"
+>
+  <div class="intro">
+    <h1>JavaScript bug #{n}</h1>
+    <p>This code looks right, but one line is wrong. You have three tries to find it.</p>
+  </div>
+  <Game n={n} mode="bug" />
+</Base>

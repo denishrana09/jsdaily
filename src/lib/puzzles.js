@@ -9,6 +9,7 @@ import { diffLines, isPickable } from './code.js';
 const ROOT = join(process.cwd(), 'puzzles');
 const THEMES = { light: 'github-light', dark: 'github-dark' };
 
+/** Folder names in order of bug number: the first is bug 1. */
 export const ORDER = JSON.parse(readFileSync(join(ROOT, 'order.json'), 'utf8'));
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -35,6 +36,12 @@ async function highlight(source) {
       return `<span style="${style}">${escape(content)}</span>`;
     }).join('');
   });
+}
+
+/** The start of the brief as plain text, for search engines and link previews. */
+export function shortBrief(slug, max = 125) {
+  const brief = JSON.parse(readFileSync(join(ROOT, slug, 'puzzle.json'), 'utf8')).brief.replace(/`/g, '');
+  return brief.length <= max ? brief : `${brief.slice(0, max).replace(/[,.;:]?\s+\S*$/, '')}…`;
 }
 
 export async function loadPuzzle(slug) {

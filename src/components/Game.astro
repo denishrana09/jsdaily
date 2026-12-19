@@ -1,35 +1,48 @@
 ---
-import { ORDER } from '../lib/puzzles.js';
+import { MAX_TRIES } from '../lib/grade.js';
+import { ORDER, loadPuzzle } from '../lib/puzzles.js';
+import { leafHtml, metaText, rowsHtml } from '../lib/render.js';
 
 /**
- * The frame of the game. Which puzzle goes in it depends on the player's own
- * date, which a static build can't know, so src/scripts/game.js fills it in.
- * `mode` is "today" (home page) or "past" (/puzzle/?n=12).
+ * The game, with bug `n` already in it. `mode` is "bug" (/bugs/12/, always that
+ * one) or "home", where src/scripts/game.js swaps in the player's next bug.
  */
-const { mode } = Astro.props;
+const { n, mode } = Astro.props;
+const count = ORDER.length;
+const puzzle = await loadPuzzle(ORDER[n - 1]);
 ---
-<div class="loading" data-game={mode} data-count={ORDER.length}>
+<div data-game={mode} data-n={n} data-count={count}>
+  <script is:inline>
+    // This bug has been played here before, so something else is about to be shown.
+    // Hide it until then, or a solved puzzle would flash up unsolved.
+    (function () {
+      var root = document.currentScript.parentNode;
+      try {
+        if (JSON.parse(localStorage.getItem('jsdaily.v1')).games[root.dataset.n]) root.classList.add('loading');
+      } catch (e) { /* a first visit, or no storage */ }
+    })();
+  </script>
   <div class="notice" data-notice hidden></div>
   <div class="puzzle-head">
-    <div class="leaf" data-leaf aria-hidden="true"><b>&nbsp;</b><span>&nbsp;</span></div>
+    <div class="leaf" data-leaf aria-hidden="true" set:html={leafHtml(n)} />
     <div class="name">
-      <h2 data-title>Loading the puzzle…</h2>
-      <p class="meta" data-meta>&nbsp;</p>
+      <h2 data-title>{puzzle.title}</h2>
+      <p class="meta" data-meta>{metaText(puzzle, n, count)}</p>
     </div>
-    <p class="brief" data-brief></p>
+    <p class="brief" data-brief set:html={puzzle.brief} />
   </div>
 
-  <form class="play" data-form>
+  <form class="play" data-form autocomplete="off">
     <fieldset class="code">
       <legend class="sr-only">Which line has the bug?</legend>
-      <div class="file" data-file>&nbsp;</div>
-      <div class="rows" data-rows></div>
+      <div class="file" data-file>{puzzle.file}</div>
+      <div class="rows" data-rows set:html={rowsHtml(puzzle.lines)} />
     </fieldset>
     <div class="side">
       <div class="actions" data-actions>
         <div class="status">
           <span data-status role="status">Pick the line you think is wrong.</span>
-          <span class="tries" data-tries></span>
+          <span class="tries" data-tries set:html={'<i></i>'.repeat(MAX_TRIES)} />
         </div>
         <button class="btn" type="submit" data-submit disabled>Pick a line</button>
         <p class="keys">Keyboard: <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to check.</p>

@@ -1,4 +1,6 @@
-const PATHS = ['/', '/archive/', '/about/'];
+import { ORDER } from '../lib/puzzles.js';
+
+const PATHS = ['/', '/bugs/', '/about/', ...ORDER.map((_, i) => `/bugs/${i + 1}/`)];
 
 export function GET({ site }) {
   const urls = PATHS.map((path) => `  <url><loc>${new URL(path, site).href}</loc></url>`).join('\n');

@@ -37,3 +37,12 @@ export function shareText({ n, game, streak, url }) {
     url,
   ].join('\n');
 }
+
+/** The same for the finish screen. */
+export function shareAllText({ count, found, firstTry, url }) {
+  return [
+    `JSDaily 🐛 I finished all ${count} bugs`,
+    `Found ${found}/${count}, ${firstTry} on the first try`,
+    url,
+  ].join('\n');
+}

@@ -4,11 +4,11 @@
 // number. A stored number goes wrong when the clock is moved or a tab is left
 // open over midnight, and nothing could then put it right.
 
-import { keyFromSerial, serialFromKey } from './day.js';
+import { shiftDay } from './day.js';
 
 const KEY = 'jsdaily.v1';
 
-/** { games: { [n]: { guesses, status, day?, onTime? } }, sent: [] } */
+/** { games: { [bug number]: { guesses, status, day? } }, sent: [] } */
 const empty = () => ({ games: {}, sent: [] });
 
 /** localStorage, or null where the browser refuses even to hand it over. */
@@ -35,62 +35,68 @@ export function save(storage, data) {
   }
 }
 
+export const isFinished = (game) => game?.status === 'won' || game?.status === 'lost';
+
 /**
- * Records a guess. `today` is today's date key, `todayNumber` today's bug number,
- * and `openedAsToday` says the puzzle was today's when the page was opened.
- *
- * A puzzle opened before midnight and finished after it still counts for its own
- * day. One left open for longer than that does not.
+ * Saves the state of bug `n`. Finishing it stamps it with `today`, the player's
+ * calendar day. A finished bug never changes again, so it can't count twice.
  */
-export function record(data, n, game, { today, todayNumber, openedAsToday }) {
-  const entry = { ...game };
-  if (game.status !== 'playing') {
-    entry.day = today;
-    entry.onTime = n === todayNumber || (openedAsToday && n === todayNumber - 1);
-  }
+export function record(data, n, game, today) {
+  if (isFinished(data.games[n])) return data;
+  const entry = isFinished(game) ? { ...game, day: today } : { ...game };
   return { ...data, games: { ...data.games, [n]: entry } };
 }
 
-const onTime = (data, n) => data.games[n]?.onTime === true;
+/** The lowest bug number that isn't finished, or null when all `count` are. */
+export function nextBug(data, count) {
+  for (let n = 1; n <= count; n++) if (!isFinished(data.games[n])) return n;
+  return null;
+}
+
+/** The days on which at least one bug was finished, found or not. */
+export const finishedDays = (data) =>
+  new Set(Object.values(data.games).filter(isFinished).map((game) => game.day).filter(Boolean));
 
 /**
- * Days in a row with the daily puzzle finished, found or not. Today not being
- * played yet does not break it. Later numbers are ignored, so a clock that was
- * once set forward cannot add to it.
+ * Days in a row with a bug finished. Today not being played yet does not break
+ * it. Later days are ignored, so a clock that was once set forward adds nothing.
  */
-export function streak(data, todayNumber) {
-  let n = onTime(data, todayNumber) ? todayNumber : todayNumber - 1;
+export function streak(data, today) {
+  const days = finishedDays(data);
+  let day = days.has(today) ? today : shiftDay(today, -1);
   let count = 0;
-  while (n >= 1 && onTime(data, n)) { count++; n--; }
+  while (days.has(day)) { count++; day = shiftDay(day, -1); }
   return count;
 }
 
-export function bestStreak(data) {
+export function bestStreak(data, today) {
+  const days = [...finishedDays(data)].filter((day) => day <= today).sort();
   let best = 0;
   let run = 0;
-  let previous = null;
-  const played = Object.keys(data.games).map(Number).filter((n) => onTime(data, n)).sort((a, b) => a - b);
-  for (const n of played) {
-    run = n - 1 === previous ? run + 1 : 1;
-    previous = n;
+  days.forEach((day, i) => {
+    run = i > 0 && shiftDay(day, -1) === days[i - 1] ? run + 1 : 1;
     best = Math.max(best, run);
-  }
+  });
   return best;
 }
 
-/** How many different calendar days a puzzle was finished on, archive included. */
-export const daysPlayed = (data) =>
-  new Set(Object.values(data.games).map((g) => g.day).filter(Boolean)).size;
-
-/** The last seven daily puzzles, oldest first, for the row of days. */
-export function lastWeek(data, todayNumber, todayKey) {
+/** The last seven days, oldest first. One bug found is enough to make a day 'won'. */
+export function lastWeek(data, today) {
+  const games = Object.values(data.games).filter(isFinished);
   return Array.from({ length: 7 }, (_, i) => {
-    const n = todayNumber - 6 + i;
-    const game = data.games[n];
-    return {
-      n,
-      key: keyFromSerial(serialFromKey(todayKey) - 6 + i),
-      state: n < 1 ? 'none' : onTime(data, n) ? game.status : 'missed',
-    };
+    const day = shiftDay(today, i - 6);
+    const played = games.filter((game) => game.day === day);
+    const state = !played.length ? 'missed' : played.some((game) => game.status === 'won') ? 'won' : 'lost';
+    return { day, state };
   });
+}
+
+/** Totals for the finish screen. `byTry[0]` is how many were found on the first try. */
+export function totals(data, count) {
+  const byTry = [0, 0, 0];
+  for (let n = 1; n <= count; n++) {
+    const game = data.games[n];
+    if (game?.status === 'won') byTry[game.guesses.length - 1]++;
+  }
+  return { byTry, found: byTry.reduce((sum, number) => sum + number, 0) };
 }

@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { ORDER } from '../lib/puzzles.js';
+import { UMAMI_WEBSITE_ID } from '../lib/track.js';
 ---
 <Base
   title="About JSDaily, the daily JavaScript bug"
@@ -13,12 +15,21 @@ import Base from '../layouts/Base.astro';
   <div class="prose">
     <h2>How to play</h2>
     <p>Read what the code is meant to do, then pick the line with the bug. You have three tries. After a wrong one you get a note on why that line is fine, and the bug report that led to the fix.</p>
+    <p>There are {ORDER.length} bugs, the same ones for everyone. One a day is a good pace, but <a href="/bugs/">all of them</a> are open, so play them in any order you like.</p>
     <h2>What counts as a bug</h2>
     <p>The code does the wrong thing for some real input. It is never a syntax error, a style choice or a spelling mistake. Every puzzle has a test that fails on the code you see and passes on the fix.</p>
     <h2>Your streak</h2>
-    <p>A new bug arrives at midnight, your time. Finishing it keeps your streak going, whether or not you found the line. Bugs from the archive don't count towards it.</p>
+    <p>Finish at least one bug a day to keep your streak going. Any bug counts, whether or not you found the line, but only the first time you finish it. A new day starts at midnight, your time.</p>
     <h2>Your data</h2>
-    <p>There are no accounts. Your results are saved in this browser only, so clearing its data also clears your streak.</p>
-    <div class="ways"><a class="btn" href="/">Play today's bug</a></div>
+    <p>There are no accounts. Your progress and your choice of theme are saved in this browser, so clearing its data also clears your streak.</p>
+    {UMAMI_WEBSITE_ID ? (
+      <Fragment>
+        <p>To see if people enjoy the puzzles, the site tells an analytics service, <a href="https://umami.is/privacy">Umami</a>, about three things: when you finish a bug (its number, if you found it, and how many tries you took), when you've played on three different days, and when you've finished every bug.</p>
+        <p>Each message also has the page's address and title, the page that linked you here, your browser and system, your language and your screen size. Umami uses your IP address to work out roughly where you are and to tell visits apart, but doesn't keep it with the statistics. There are no cookies, and your name or email is never asked for.</p>
+      </Fragment>
+    ) : (
+      <p>The site has no analytics, ads or cookies. Your results are not sent anywhere.</p>
+    )}
+    <div class="ways"><a class="btn" href="/">Play a bug</a></div>
   </div>
 </Base>

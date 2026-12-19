@@ -4,14 +4,14 @@ import ThemeToggle from './ThemeToggle.astro';
 
 const { current = null } = Astro.props;
 const links = [
-  { href: '/', label: 'Today', key: 'today' },
-  { href: '/archive/', label: 'Archive', key: 'archive' },
+  { href: '/', label: 'Play', key: 'play' },
+  { href: '/bugs/', label: 'All bugs', key: 'bugs' },
   { href: '/about/', label: 'About', key: 'about' },
 ];
 ---
 <header class="site-head">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="JSDaily, today's bug"><Mark /><span>JSDaily</span></a>
+    <a class="brand" href="/" aria-label="JSDaily, play"><Mark /><span>JSDaily</span></a>
     <nav aria-label="Main">
       {links.map((link) => (
         <a href={link.href} aria-current={current === link.key ? 'page' : undefined}>{link.label}</a>

@@ -14,10 +14,11 @@ const jsonLd = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 ---
-<Base title="JSDaily: one JavaScript bug a day" description={description} jsonLd={jsonLd} current="today">
-  <div class="intro">
+<Base title="JSDaily: one JavaScript bug a day" description={description} jsonLd={jsonLd} current="play">
+  <div class="intro" data-intro>
     <h1>One JavaScript bug a day</h1>
     <p>This code looks right, but one line is wrong. You have three tries to find it.</p>
   </div>
-  <Game mode="today" />
+  <section class="finish" data-finish hidden></section>
+  <Game n={1} mode="home" />
 </Base>
