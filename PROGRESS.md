@@ -8,9 +8,8 @@ Branch: jsdaily-v1 (local only, not pushed)
 - 66 puzzles in order. Each has a test, and 2 fresh agents each solved it without the answer (132 of 132 right)
 - The 5 weakest puzzles replaced with stronger ones
 - Tests for dates, streaks and grading, plus browser checks at phone and desktop sizes
-- A fresh clone installs, builds and passes every check (tried with the first 41 puzzles)
-
-- Every explanation fact-checked by running the code
+- A fresh clone installs, builds and passes every check (last tried with 65 puzzles, before the final swap)
+- Explanations fact-checked by separate agents running the code. For the 6 newest puzzles only the examples were re-checked after the author
 - Played as a first-time visitor on a phone and a laptop
 
 ## Next
