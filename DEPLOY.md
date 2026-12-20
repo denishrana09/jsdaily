@@ -55,7 +55,7 @@ nslookup -type=ns jsdaily.org 1.1.1.1
 ## Part 3: HTTPS, and no hidden analytics
 
 1. In Cloudflare, open `jsdaily.org`, then **SSL/TLS** > **Edge Certificates**. Turn on **Always Use HTTPS**.
-2. Cloudflare can add its own visitor counter to a site without asking. The About page says what is measured, so it must be off. Open **Web Analytics** for your account. If `jsdaily.org` is listed, choose **Manage site** and **Disable**.
+2. Cloudflare adds its own visitor counter (Web Analytics, also called RUM) to free sites without asking. The About page names only Umami, so it must be off. `jsdaily.org` may not be listed under **Web Analytics**, so use a rule: open `jsdaily.org` > **Rules**, create a **Configuration Rule** for all incoming requests, add **Disable Real User Monitoring (RUM)**, and deploy it.
 
 **Check it worked:** <http://jsdaily.org> jumps to `https://`. On the site, right-click, choose **View page source** and search for `cloudflareinsights`. It shouldn't be there. Check in a real browser: Cloudflare leaves it out for `curl`.
 

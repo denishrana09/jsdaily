@@ -19,7 +19,6 @@ Branch: main (on GitHub, live at https://jsdaily.org)
 
 ## Next
 - Finish `DEPLOY.md`: parts 1 to 4 are done. Part 5 (switch off GitLab Pages) is left, and part 6 (analytics) needs a check that events arrive in Umami, then the segment and cohorts from "Who is visiting?"
-- Turn off Cloudflare's own visitor counter (`DEPLOY.md`, part 3). On 2026-12-20 it was still added to the pages, and the About page doesn't mention it
 - Add `jsdaily.org` to Google Search Console and submit `https://jsdaily.org/sitemap.xml`
 - Let a few real developers play before you tell many people. After launch the order can't change, and the difficulty labels are a guess: the solvers were AI agents and found most puzzles easy
 
