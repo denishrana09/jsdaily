@@ -164,6 +164,7 @@ function play(line) {
   let next = record(data, n, game, dayKey(now()));
   const done = isFinished(game);
 
+  if (game.guesses.length === 1) track('bug_started', { bug: n });
   if (done) {
     track('puzzle_finished', { bug: n, found: game.status === 'won', tries: game.guesses.length });
     const once = (key, ...event) => {
@@ -282,14 +283,14 @@ function drawProgress() {
   keepDate();
 }
 
-function shareResult() {
+async function shareResult() {
   const data = readData();
   const today = dayKey(now());
   const text = shareText({
     n, game, url: `${SITE}${bugPath(n)}`,
     streak: data.games[n]?.day === today ? streak(data, today) : 0,
   });
-  return share(text, el.result.querySelector('[data-shared]'));
+  if (await share(text, el.result.querySelector('[data-shared]'))) track('result_shared', { of: `bug ${n}` });
 }
 
 /* ---------- coming back to an open tab ---------- */

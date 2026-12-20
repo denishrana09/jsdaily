@@ -2,6 +2,7 @@ import { dayKey } from '../lib/day.js';
 import { shareAllText } from '../lib/grade.js';
 import { bugPath } from '../lib/paths.js';
 import { bestStreak, totals } from '../lib/store.js';
+import { track } from '../lib/track.js';
 import { now } from './now.js';
 import { SITE, share } from './share.js';
 
@@ -33,8 +34,10 @@ export function showFinish(data, count) {
     }).join('')}</ol>
     <p class="key">One dot for each try, ✗ for a miss. Open a bug to read about it again.</p>`;
 
-  el.querySelector('[data-share]').addEventListener('click', () =>
-    share(shareAllText({ count, found, firstTry: byTry[0], url: SITE }), el.querySelector('[data-shared]')));
+  el.querySelector('[data-share]').addEventListener('click', async () => {
+    const text = shareAllText({ count, found, firstTry: byTry[0], url: SITE });
+    if (await share(text, el.querySelector('[data-shared]'))) track('result_shared', { of: 'all bugs' });
+  });
   document.querySelector('[data-intro]').remove();
   el.hidden = false;
 }

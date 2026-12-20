@@ -1,4 +1,4 @@
-// Analytics are off in the repo, so this builds a copy with a made-up website ID
+// This builds a copy of the site with a made-up website ID
 // and checks what is loaded, what is sent, and what the About page says. The
 // browser never reaches Umami: every request to it is answered here.
 //
@@ -42,8 +42,8 @@ execFileSync(process.execPath, [`${ROOT}/node_modules/astro/bin/astro.mjs`, 'bui
 
 /* ---------- play ---------- */
 
-/** Plays in a browser that answers for Umami itself. Returns what it was asked for and sent. */
-async function visit(project, ports, host) {
+/** Opens a browser that answers for Umami itself, and notes what it was asked for. */
+async function openSite(project, ports, host) {
   const { send, on, evaluate, base, server } = await openChrome({
     ...ports, profile: `jsdaily-analytics-${Date.now()}`, root: project, host,
   });
@@ -66,29 +66,57 @@ async function visit(project, ports, host) {
     await send('Page.navigate', { url: base + path });
     await until(evaluate, `location.pathname === '${path}' && document.readyState === 'complete' && (!document.querySelector('[data-game]') || document.querySelector('[data-ready]'))`);
   };
+  return { send, evaluate, js, open, asked, server };
+}
+
+const sentNow = `JSON.parse(sessionStorage.sent ?? '[]')`;
+
+/** A whole visit: reads the About page, moves the mouse, plays two bugs and shares. */
+async function visit(project, ports, host) {
+  const { send, evaluate, js, open, asked, server } = await openSite(project, ports, host);
   const finish = async (n) => {
     const { bugLine } = JSON.parse(readFileSync(`${ROOT}/puzzles/${order[n - 1]}/puzzle.json`, 'utf8'));
     await js(`(document.querySelector('[data-line="${bugLine}"]').click(), document.querySelector('[data-submit]').click(), 1)`);
     await until(evaluate, `document.querySelector('.result h2')`);
   };
+  const shareIt = () => js(`(Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }),
+    document.querySelector('[data-share]').click(), 1)`);
+  // Real input, unlike a click() in the page. Twice, so that the second is seen to be ignored.
+  const moveMouse = async () => {
+    for (const x of [50, 90]) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 60 });
+  };
 
   await open('/about/');
   const about = await js(`document.querySelector('.prose').textContent`);
+  await until(evaluate, `window.umami`, { tries: 20 });
+  const automated = await js(`window.tag ?? null`);
+  await js(`(window.dispatchEvent(new Event('pointermove')), 1)`); // made by a script
+  const quiet = await js(sentNow);
+
+  // From here on it looks like anybody's browser.
+  const { result: { userAgent } } = await send('Browser.getVersion');
+  await send('Emulation.setUserAgentOverride', { userAgent: userAgent.replace('Headless', '') });
   await open('/');
-  const before = asked.length;
+  await moveMouse();
+  await until(evaluate, `${sentNow}.length === 1`, { tries: 20 });
   await finish(1);
+  await until(evaluate, `${sentNow}.length === 3`, { tries: 20 });
+  await shareIt();
+  await until(evaluate, `${sentNow}.length === 4`, { tries: 20 });
+  const tag = await js(`window.tag ?? null`);
   // Two earlier days and every other bug, so this one finish is the third day and the last bug.
   const games = Object.fromEntries(order.map((_, i) => [i + 1, { guesses: [1], status: 'won', day: i % 2 ? '2026-01-01' : '2026-01-02' }]));
   delete games[2];
   await js(`(localStorage.setItem('jsdaily.v1', JSON.stringify({ games: ${JSON.stringify(games)}, sent: [] })), 1)`);
   await open(bugPath(2));
+  await moveMouse(); // the same tab, so not told again
   await finish(2);
-  await until(evaluate, `JSON.parse(sessionStorage.sent ?? '[]').length === 4`, { tries: 20 });
-  const result = {
-    about, asked, before,
-    sent: await js(`JSON.parse(sessionStorage.sent ?? '[]')`),
-    tag: await js(`window.tag ?? null`),
-  };
+  await until(evaluate, `${sentNow}.length === 8`, { tries: 20 });
+  await open('/');
+  await until(evaluate, `document.querySelector('[data-finish] [data-share]')`);
+  await shareIt();
+  await until(evaluate, `${sentNow}.length === 9`, { tries: 20 });
+  const result = { about, asked, automated, quiet, tag, sent: await js(sentNow) };
   await server.stop();
   return result;
 }
@@ -96,17 +124,31 @@ async function visit(project, ports, host) {
 const order = JSON.parse(readFileSync(`${ROOT}/puzzles/order.json`, 'utf8'));
 
 const on = await visit(COPY, { previewPort: 4361, cdpPort: 9361 }, 'jsdaily.org');
-check('with an ID, only the Umami script is loaded', on.asked.length > 0 && on.asked.every((url) => url === 'https://cloud.umami.is/script.js'), on.asked.join());
-check('and not before there is something to send', on.before === 0);
-check('with the ID, for jsdaily.org only, and without page views', on.tag?.websiteId === ID && on.tag.domains === 'jsdaily.org' && on.tag.autoTrack === 'false', JSON.stringify(on.tag));
+check('with an ID, only the Umami script is loaded', on.asked.every((url) => url === 'https://cloud.umami.is/script.js'), on.asked.join());
+check('on every one of the 4 pages opened, so each is counted', on.asked.length === 4, String(on.asked.length));
+check('with the ID, and page views left on', on.tag?.websiteId === ID && !('autoTrack' in on.tag), JSON.stringify(on.tag));
+check('a headless browser is tagged "automated", an ordinary one "browser"', on.automated?.tag === 'automated' && on.tag?.tag === 'browser', `${on.automated?.tag}, ${on.tag?.tag}`);
+check('opening a page, or an event made by a script, is not an active visitor', on.quiet.length === 0, JSON.stringify(on.quiet));
 const expected = [
+  ['visitor_active'],
+  ['bug_started', { bug: 1 }],
   ['puzzle_finished', { bug: 1, found: true, tries: 1 }],
+  ['result_shared', { of: 'bug 1' }],
+  ['bug_started', { bug: 2 }],
   ['puzzle_finished', { bug: 2, found: true, tries: 1 }],
   ['played_3_days'],
   ['finished_all', { bugs: order.length }],
+  ['result_shared', { of: 'all bugs' }],
 ];
-check('the three events are sent, with nothing extra', JSON.stringify(on.sent.map((event) => event.filter(Boolean))) === JSON.stringify(expected), JSON.stringify(on.sent));
+check('each event is sent once, with nothing extra', JSON.stringify(on.sent.map((event) => event.filter(Boolean))) === JSON.stringify(expected), JSON.stringify(on.sent));
 check('the About page names Umami', on.about.includes('Umami') && !on.about.includes('no analytics'));
+
+const local = await openSite(COPY, { previewPort: 4363, cdpPort: 9363 });
+await local.open('/');
+await local.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 50, y: 60 });
+await local.js('new Promise((resolve) => setTimeout(() => resolve(1), 300))');
+check('on localhost nothing is loaded', local.asked.length === 0, local.asked.join());
+await local.server.stop();
 
 if (UMAMI_WEBSITE_ID) {
   check('the website ID looks right', /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(UMAMI_WEBSITE_ID), UMAMI_WEBSITE_ID);

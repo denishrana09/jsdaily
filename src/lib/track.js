@@ -3,21 +3,31 @@
 // Paste the website ID between the quotes. It looks like
 // '94db1cb1-74f4-4a40-ad6c-962362670409'. While it is empty, nothing is loaded
 // and nothing is sent. The "Your data" text on the About page follows along.
+//
+// "Who is visiting?" in DEPLOY.md says how to tell people from bots with this.
 export const UMAMI_WEBSITE_ID = '1e8925d0-a775-49bb-a007-8ad041dba7f9';
 
 const SCRIPT = 'https://cloud.umami.is/script.js';
+const HOST = 'jsdaily.org'; // nothing is loaded on localhost or a test address
 
 let umami;
 
-/** Loads Umami's script the first time there is something to send. */
+/**
+ * Put on every page view and event, to filter by in Umami. Umami itself drops
+ * bots that give their name, such as Googlebot. This marks the ones that drive a
+ * browser and admit it. The rest can't be told from a person here: for those,
+ * look at whether 'visitor_active' was sent.
+ */
+const trafficTag = () =>
+  navigator.webdriver || /headless/i.test(navigator.userAgent) ? 'automated' : 'browser';
+
+/** Loads Umami's script once. It counts the page view by itself. */
 function loadUmami() {
   umami ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = SCRIPT;
     script.dataset.websiteId = UMAMI_WEBSITE_ID;
-    script.dataset.domains = 'jsdaily.org'; // nothing from localhost or a test address
-    script.dataset.autoTrack = 'false';     // only our own events, no page views or clicks
-    script.dataset.excludeSearch = 'true';
+    script.dataset.tag = trafficTag();
     script.onload = () => resolve(window.umami);
     script.onerror = reject;
     document.head.append(script);
@@ -27,13 +37,20 @@ function loadUmami() {
 
 /**
  * Called with:
- *   'puzzle_finished'  { bug, found, tries }
+ *   'visitor_active'           once per tab, see visit.js
+ *   'bug_started'     { bug }  the first line checked
+ *   'puzzle_finished' { bug, found, tries }
+ *   'result_shared'   { of }   'bug 12' or 'all bugs'
  *   'played_3_days'            once per browser
- *   'finished_all'     { bugs }  once per browser for each size of the set
+ *   'finished_all'    { bugs } once per browser for each size of the set
+ *
+ * Without a name it only counts the page view. Umami's free plan has 100,000
+ * events a month, and each detail in the braces counts as one more.
  */
 export async function track(name, details) {
-  if (!UMAMI_WEBSITE_ID) return;
+  if (!UMAMI_WEBSITE_ID || location.hostname !== HOST) return;
   try {
-    await (await loadUmami()).track(name, details);
+    const { track: send } = await loadUmami();
+    if (name) await send(name, details);
   } catch { /* blocked or offline: the game must not notice */ }
 }

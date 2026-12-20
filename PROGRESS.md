@@ -8,7 +8,7 @@ Branch: main (on GitHub, live at https://jsdaily.org)
 - Home page with the next unfinished bug, a list of all bugs, a finish screen, about and 404 pages
 - Streaks by calendar day: any bug counts, once
 - 16 more puzzles held back for the next set, tested with the others
-- Umami analytics with the real website ID, and privacy text on the About page that follows the setting
+- Umami analytics: page views, what players do, and a way to tell people from bots. The privacy text on the About page follows the setting
 - For search engines: a sitemap with dates from git, and structured data on the home page, the list and every bug
 - `DEPLOY.md` for Cloudflare, the domain, www, and switching off GitLab Pages
 - Every puzzle was solved by 2 fresh agents without the answer, and the explanations were checked by running the code
@@ -18,7 +18,8 @@ Branch: main (on GitHub, live at https://jsdaily.org)
 - Screenshots at phone and laptop size, in light and dark
 
 ## Next
-- Finish `DEPLOY.md`: parts 1 to 4 are done. Part 5 (switch off GitLab Pages) is left, and part 6 (analytics) needs a check that events arrive in Umami
+- Finish `DEPLOY.md`: parts 1 to 4 are done. Part 5 (switch off GitLab Pages) is left, and part 6 (analytics) needs a check that events arrive in Umami, then the segment and cohorts from "Who is visiting?"
+- Turn off Cloudflare's own visitor counter (`DEPLOY.md`, part 3). On 2026-12-20 it was still added to the pages, and the About page doesn't mention it
 - Add `jsdaily.org` to Google Search Console and submit `https://jsdaily.org/sitemap.xml`
 - Let a few real developers play before you tell many people. After launch the order can't change, and the difficulty labels are a guess: the solvers were AI agents and found most puzzles easy
 

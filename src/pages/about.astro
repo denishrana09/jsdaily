@@ -24,8 +24,9 @@ import { UMAMI_WEBSITE_ID } from '../lib/track.js';
     <p>There are no accounts. Your progress and your choice of theme are saved in this browser, so clearing its data also clears your streak.</p>
     {UMAMI_WEBSITE_ID ? (
       <Fragment>
-        <p>To see if people enjoy the puzzles, the site tells an analytics service, <a href="https://umami.is/privacy">Umami</a>, about three things: when you finish a bug (its number, if you found it, and how many tries you took), when you've played on three different days, and when you've finished every bug.</p>
-        <p>Each message also has the page's address and title, the page that linked you here, your browser and system, your language and your screen size. Umami uses your IP address to work out roughly where you are and to tell visits apart, but doesn't keep it with the statistics. There are no cookies, and your name or email is never asked for.</p>
+        <p>To see if people enjoy the puzzles, the site uses an analytics service, <a href="https://umami.is/privacy">Umami</a>. It counts the pages you open. It is also told when you start a bug, finish one (its number, if you found it, and how many tries you took) or share a result, when you've played on three different days, and when you've finished every bug.</p>
+        <p>To tell people from bots, it is told once per tab that somebody moved the mouse, touched the screen, scrolled or pressed a key, but not what or where. It is also told if the browser says a program is controlling it.</p>
+        <p>Each message also has the page's full address and title, the page that linked you here, your browser and system, your language and your screen size. Umami uses your IP address to work out roughly where you are and to tell visits apart, but doesn't keep it with the statistics. There are no cookies, and your name or email is never asked for.</p>
       </Fragment>
     ) : (
       <p>The site has no analytics, ads or cookies. Your results are not sent anywhere.</p>

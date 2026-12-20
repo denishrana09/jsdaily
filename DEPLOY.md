@@ -57,7 +57,7 @@ nslookup -type=ns jsdaily.org 1.1.1.1
 1. In Cloudflare, open `jsdaily.org`, then **SSL/TLS** > **Edge Certificates**. Turn on **Always Use HTTPS**.
 2. Cloudflare can add its own visitor counter to a site without asking. The About page says what is measured, so it must be off. Open **Web Analytics** for your account. If `jsdaily.org` is listed, choose **Manage site** and **Disable**.
 
-**Check it worked:** <http://jsdaily.org> jumps to `https://`. On the site, right-click, choose **View page source** and search for `cloudflareinsights`. It shouldn't be there.
+**Check it worked:** <http://jsdaily.org> jumps to `https://`. On the site, right-click, choose **View page source** and search for `cloudflareinsights`. It shouldn't be there. Check in a real browser: Cloudflare leaves it out for `curl`.
 
 ## Part 4: Send www to the main address
 
@@ -105,7 +105,46 @@ Do this when parts 2 to 4 work. The code is on GitHub now, but the old GitLab pr
 4. Paste it between the quotes of `UMAMI_WEBSITE_ID` in `src/lib/track.js`. The About page changes its privacy text by itself.
 5. Run `npm run verify`, commit, and push to `main`.
 
-**Check it worked:** finish a bug on <https://jsdaily.org>. Within a minute, `puzzle_finished` is in Umami under **Events**. Ad blockers often block Umami, so try without one.
+**Check it worked:** open <https://jsdaily.org> and finish a bug. Within a minute, Umami shows the page view, and `puzzle_finished` under **Events**. Ad blockers often block Umami, so try without one.
+
+## Who is visiting?
+
+### In Umami
+
+Umami never sees programs that don't run JavaScript, such as `curl` and most scanners, and it drops bots that give their name, such as Googlebot. What is left falls into four groups:
+
+| Group | How to see it |
+| --- | --- |
+| Programs driving a browser | Tag is `automated` |
+| Opened a page and did nothing: a quick look, or a bot in disguise | Tag is `browser`, without the event `visitor_active` |
+| People | Event `visitor_active`: moved the mouse, touched, scrolled or pressed a key |
+| Players | Event `bug_started`, then `puzzle_finished` |
+
+Set these up once:
+
+1. **Segments** > **Add segment**: name it `Not automated`, with the filter **Tag** is `browser`.
+2. **Cohorts** > **Add cohort**: name it `People`, for those who triggered the event `visitor_active`.
+3. Add another cohort, `Players`, for the event `bug_started`.
+
+To use one, choose **Filter** on the overview and pick it there. For where people come from, look at **Referrers** with `People` on. Links you post yourself can carry a label, such as `https://jsdaily.org/?utm_source=linkedin`.
+
+To leave yourself out, open the site, press F12, and run this in the **Console**. Do it in each browser you use:
+
+```js
+localStorage.setItem('umami.disabled', 1)
+```
+
+The free plan stops counting at 100,000 events a month. A page view is one, an event is one, and so is each detail sent with it. One visitor who plays one bug uses about 8.
+
+### In Cloudflare
+
+Cloudflare counts every request, so most of what it shows is bots. Its "unique visitors" are IP addresses, not people. The free plan has no bot score, but one path gives browsers away: the game loads `/data/<number>.json`, and only with JavaScript.
+
+1. Open `jsdaily.org` > **Security** > **Analytics**.
+2. Add the filter **Path** starts with `/data/`.
+3. Exclude user agents that contain `bot`, because Googlebot runs JavaScript too.
+
+What is left is close to the number of people who opened a bug. For the bots, drop the filter and look at the top user agents and paths. For AI crawlers, open **AI Crawl Control**.
 
 ## Later
 
