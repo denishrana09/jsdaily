@@ -1,10 +1,10 @@
 # Putting JSDaily online
 
-The site runs on Cloudflare Workers, like QueryDrill does. Cloudflare reads the code from GitLab, builds it and serves the `dist` folder. After the first time, every push to `main` goes live by itself.
+The site runs on Cloudflare Workers, like QueryDrill does. Cloudflare reads the code from GitHub, builds it and serves the `dist` folder. After the first time, every push to `main` goes live by itself.
 
 Do the parts in order. The domain comes before the first deploy because `wrangler.toml` connects the site to `jsdaily.org`, and that fails until Cloudflare manages the domain.
 
-All of this fits in Cloudflare's free plan. Steps checked against Cloudflare's and GitLab's docs on 19 December 2026. Button names may have moved a little since.
+All of this fits in Cloudflare's free plan. Steps checked against Cloudflare's and GitLab's docs on 19 December 2026. The code moved from GitLab to GitHub on 20 December 2026. Button names may have moved a little since.
 
 ## Part 1: Move the domain to Cloudflare
 
@@ -33,7 +33,7 @@ nslookup -type=ns jsdaily.org 1.1.1.1
    git push origin main
    ```
 
-2. In Cloudflare, go to **Workers & Pages** and choose **Create application**, then **GitLab**. Log in to GitLab if asked, and pick the `jsdaily-landing-page` project.
+2. In Cloudflare, go to **Workers & Pages** and choose **Create application**, then **GitHub**. Log in to GitHub if asked, and pick the `jsdaily` repository.
 3. Fill in:
 
    | Setting | Value |
@@ -88,12 +88,12 @@ curl.exe -I https://www.jsdaily.org/bugs/12/
 
 ## Part 5: Switch off GitLab Pages
 
-Do this when parts 2 to 4 work. The code stays on GitLab, only its old website goes away.
+Do this when parts 2 to 4 work. The code is on GitHub now, but the old GitLab project can still serve its old website.
 
-1. In the GitLab project, go to **Deploy** > **Pages**.
+1. In the old GitLab project (`jsdaily-landing-page`), go to **Deploy** > **Pages**.
 2. If `jsdaily.org` or `www.jsdaily.org` is listed as a domain, remove it.
 3. Note the `gitlab.io` address, then open each deployment under **Deployments** and choose **Delete**.
-4. Don't push to the `gitlab-production` branch again: its `.gitlab-ci.yml` would publish the old page once more. You can delete that branch when you no longer need it.
+4. Don't push to the `gitlab-production` branch on GitLab again: its `.gitlab-ci.yml` would publish the old page once more. You can delete that branch when you no longer need it.
 
 **Check it worked:** the `gitlab.io` address shows a 404 page, and <https://jsdaily.org> still works.
 

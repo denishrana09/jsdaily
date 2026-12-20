@@ -3,7 +3,7 @@
 // Paste the website ID between the quotes. It looks like
 // '94db1cb1-74f4-4a40-ad6c-962362670409'. While it is empty, nothing is loaded
 // and nothing is sent. The "Your data" text on the About page follows along.
-export const UMAMI_WEBSITE_ID = '';
+export const UMAMI_WEBSITE_ID = '1e8925d0-a775-49bb-a007-8ad041dba7f9';
 
 const SCRIPT = 'https://cloud.umami.is/script.js';
 
