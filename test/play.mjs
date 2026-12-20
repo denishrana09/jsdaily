@@ -6,6 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 
+import { bugPath } from '../src/lib/paths.js';
 import { openChrome, findBrowser, until, GREEN, RED, DIM, OFF } from './chrome.mjs';
 
 if (!findBrowser()) {
@@ -134,10 +135,10 @@ await click('[data-share]');
 await until(evaluate, `document.querySelector('[data-shared]').textContent`);
 const shared = await text('[data-shared]');
 check('the shared text has the number, the score and a link to the bug',
-  shared.endsWith('JSDaily #1 🐛 2/3\n🟥🟩⬜\nhttps://jsdaily.org/bugs/1/'), shared);
+  shared.endsWith('JSDaily #1 🐛 2/3\n🟥🟩⬜\nhttps://jsdaily.org/bugs/1-hiking-route/'), shared);
 check('and gives nothing away', !shared.includes(first.title) && !/line/i.test(shared));
 
-check('the next bug has its own address', (await follow('[data-next] a')) === '/bugs/2/' && (await title()) === second.title);
+check('the next bug has its own address', (await follow('[data-next] a')) === bugPath(2) && (await title()) === second.title);
 await guessLine(second.bugLine);
 check('a second bug on the same day keeps the streak at 1', (await text('.streak b')) === '1 day in a row');
 
@@ -148,7 +149,7 @@ check('a returning player gets the lowest unfinished bug', (await title()) === t
 check('with its own code, not that of bug 1', (await js(`document.querySelectorAll('.row').length`))
   === readFileSync(new URL(`../puzzles/${order[2]}/buggy.js`, import.meta.url), 'utf8').trimEnd().split('\n').length);
 
-await go('/bugs/1/');
+await go(bugPath(1));
 check('a finished bug opens with its result', (await text('.result h2')) === 'Found it second try');
 const before = JSON.stringify(await storage());
 await click('.row');
@@ -158,23 +159,23 @@ check('and can not be played or counted again', (await js(`document.querySelecto
 
 // Out of order, and straight from a shared link.
 await reset();
-await go('/bugs/12/?utm_source=chat');
+await go(`${bugPath(12)}?utm_source=chat`);
 check('a shared link opens that bug for a new visitor', (await title()) === metaOf(11).title);
 await guessLine(metaOf(11).bugLine);
 check('then bug 1 is next', (await text('[data-next] a')) === 'Play bug 1');
 await go('/');
 check('and the home page agrees', (await title()) === first.title);
 await guessLine(first.bugLine);
-await go('/bugs/2/');
+await go(bugPath(2));
 await guessLine(second.bugLine);
-await go('/bugs/3/');
+await go(bugPath(3));
 await guessLine(third.bugLine);
-for (let n = 4; n <= 11; n++) { await go(`/bugs/${n}/`); await guessLine(metaOf(n - 1).bugLine); }
+for (let n = 4; n <= 11; n++) { await go(bugPath(n)); await guessLine(metaOf(n - 1).bugLine); }
 check('bugs already played out of order are skipped', (await text('[data-next] a')) === 'Play bug 13');
 
 // The same bug open in two tabs: finished in the other one, then guessed here.
 await reset();
-await go('/bugs/1/');
+await go(bugPath(1));
 await seed({ 1: '2027-01-01' });
 await guessLine(wrong);
 await until(evaluate, `document.querySelector('.result h2')`);
@@ -183,7 +184,7 @@ check('a bug finished in another tab is not overwritten', (await storage()).game
 // A laptop screen, scrolled down, with a result taller than the window.
 await reset();
 await size(1366, 768);
-await go('/bugs/5/');
+await go(bugPath(5));
 const fifth = metaOf(4);
 await guessLine((await wrongLines(fifth, 4)).at(-1));
 await js(`(scrollTo(0, 450), 1)`);
@@ -196,7 +197,7 @@ await size(1280, 860);
 
 await theme('dark');
 await reset();
-await go('/bugs/2/');
+await go(bugPath(2));
 await js(`(document.querySelector('.row input').focus(), 1)`);
 await press(' ', 'Space', 32);
 for (let i = 0; i < 40; i++) {
@@ -210,7 +211,7 @@ check('and the keyboard is then at the result', (await js(`document.activeElemen
 await shot('desktop-won-dark', true);
 
 await reset();
-await go('/bugs/3/');
+await go(bugPath(3));
 await js(`(document.querySelector('.row input').focus(), 1)`);
 await press(' ', 'Space', 32);
 await press('Enter', 'Enter', 13);
@@ -240,7 +241,7 @@ check('the third day sends the 3 day event once', (await storage()).sent.join() 
 await shot('phone-lost-dark-top');
 await shot('phone-lost-dark', true);
 
-await go('/bugs/1/?date=2027-01-04');
+await go(`${bugPath(1)}?date=2027-01-04`);
 check('the next day the streak is still there', (await text('.streak b')) === '3 days in a row');
 check("and it says today's bug is waiting", (await text('[data-next]')).includes("You haven't played today's bug yet"));
 
@@ -255,13 +256,13 @@ check('but the best one is remembered', (await text('.streak')).includes('Best: 
 await reset();
 await go('/?date=2027-01-01T12:00');
 await guessLine(first.bugLine);
-await go('/bugs/2/?date=2027-01-01T23:59:58');
+await go(`${bugPath(2)}?date=2027-01-01T23:59:58`);
 await wait(2300);
 await guessLine(second.bugLine);
 check('a bug finished just after midnight counts for the new day', (await storage()).games[2].day === '2027-01-02'
   && (await text('.streak b')) === '2 days in a row');
 await shot('phone-midnight', true);
-await go('/bugs/2/?date=2027-01-02T23:59:58');
+await go(`${bugPath(2)}?date=2027-01-02T23:59:58`);
 check('late in the evening today is done', (await text('[data-next]')).includes("Today's bug is done"));
 await wait(2300);
 await js(`(document.dispatchEvent(new Event('visibilitychange')), 1)`);
@@ -289,7 +290,7 @@ check('a clock once set forward does not add to the streak', (await text('.strea
 
 const twoAnswers = order.findIndex((_, i) => metaOf(i).alsoAccept?.length);
 await reset();
-await go(`/bugs/${twoAnswers + 1}/`);
+await go(bugPath(twoAnswers + 1));
 await guessLine(metaOf(twoAnswers).alsoAccept[0]);
 check('a second fair line wins too, and says so', (await text('.result')).includes('is a fair answer too'));
 await shot('phone-other-line', true);
@@ -298,7 +299,7 @@ await shot('phone-other-line', true);
 
 await reset();
 await seed({ 1: '2027-01-01', 2: '2027-01-01', 3: '2027-01-01' });
-await go('/bugs/4/');
+await go(bugPath(4));
 await guessLine((await wrongLines(metaOf(3), 1))[0]);
 await go('/bugs/', 'true');
 check(`the list has all ${count} bugs`, (await js(`document.querySelectorAll('.bugs li').length`)) === count);
@@ -334,7 +335,7 @@ await click('[data-finish] [data-share]');
 await until(evaluate, `document.querySelector('[data-finish] [data-shared]').textContent`);
 check('its share button works', (await text('[data-finish] [data-shared]')).includes(`I finished all ${count} bugs\nFound ${found}/${count}`));
 await shot('desktop-finish-light', true);
-await go('/bugs/7/');
+await go(bugPath(7));
 check('a finished bug still opens', (await text('.result h2')) === 'Found it first try');
 await theme('dark');
 await go('/');
@@ -364,7 +365,7 @@ const blocked = await send('Page.addScriptToEvaluateOnNewDocument', {
 await go('/');
 await guessLine(first.bugLine);
 check('the game works with storage blocked', (await text('.result h2')) === 'Found it first try');
-check('and leads on to the next bug', (await follow('[data-next] a')) === '/bugs/2/' && (await title()) === second.title);
+check('and leads on to the next bug', (await follow('[data-next] a')) === bugPath(2) && (await title()) === second.title);
 await go('/bugs/', 'true');
 check('so does the list', (await text('[data-score="1"]')) === 'Not played');
 await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: blocked.result.identifier });

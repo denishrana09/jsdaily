@@ -1,5 +1,6 @@
 import { dayKey } from '../lib/day.js';
 import { shareAllText } from '../lib/grade.js';
+import { bugPath } from '../lib/paths.js';
 import { bestStreak, totals } from '../lib/store.js';
 import { now } from './now.js';
 import { SITE, share } from './share.js';
@@ -28,7 +29,7 @@ export function showFinish(data, count) {
     <ol class="all">${numbers.map((n) => {
       const { status, guesses } = data.games[n];
       const won = status === 'won';
-      return `<li><a class="${status}" href="/bugs/${n}/" aria-label="Bug ${n}, ${won ? words[guesses.length] : 'missed'}">${n}<i aria-hidden="true">${won ? '●'.repeat(guesses.length) : '✗'}</i></a></li>`;
+      return `<li><a class="${status}" href="${bugPath(n)}" aria-label="Bug ${n}, ${won ? words[guesses.length] : 'missed'}">${n}<i aria-hidden="true">${won ? '●'.repeat(guesses.length) : '✗'}</i></a></li>`;
     }).join('')}</ol>
     <p class="key">One dot for each try, ✗ for a miss. Open a bug to read about it again.</p>`;
 

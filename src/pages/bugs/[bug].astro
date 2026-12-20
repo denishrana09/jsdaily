@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Game from '../../components/Game.astro';
+import { bugPath } from '../../lib/paths.js';
+import { ORDER, loadPuzzle, shortBrief } from '../../lib/puzzles.js';
+
+export const getStaticPaths = () =>
+  ORDER.map((slug, i) => ({ params: { bug: `${i + 1}-${slug}` }, props: { n: i + 1, slug } }));
+
+const { n, slug } = Astro.props;
+const { title, difficulty } = await loadPuzzle(slug);
+const description = `Find the one wrong line. ${shortBrief(slug)}`;
+// Never the topic: that would be a hint.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: `JavaScript bug #${n}: ${title}`,
+  description,
+  url: new URL(bugPath(n), Astro.site).href,
+  learningResourceType: 'puzzle',
+  educationalLevel: difficulty,
+  isAccessibleForFree: true,
+  isPartOf: { '@type': 'WebSite', name: 'JSDaily', url: Astro.site.href },
+  inLanguage: 'en',
+};
+---
+<Base
+  title={`JavaScript bug #${n}: ${title} | JSDaily`}
+  description={description}
+  jsonLd={jsonLd}
+  current="bugs"
+>
+  <div class="intro">
+    <h1>JavaScript bug #{n}</h1>
+    <p>This code looks right, but one line is wrong. You have three tries to find it.</p>
+  </div>
+  <Game n={n} mode="bug" />
+</Base>

@@ -1,5 +1,6 @@
 // Reads the built site in dist/ and checks links, files and head tags.
 
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join, relative } from 'node:path';
@@ -57,12 +58,19 @@ check('every internal link resolves', broken.length === 0,
 /* ---------- sitemap, robots and the 404 page ---------- */
 
 const order = JSON.parse(readFileSync(new URL('../puzzles/order.json', import.meta.url), 'utf8'));
-const bugPages = order.map((_, i) => `/bugs/${i + 1}/`);
+const bugPages = order.map((slug, i) => `/bugs/${i + 1}-${slug}/`);
 const PAGES = ['/', '/bugs/', '/about/', ...bugPages];
 const sitemap = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
 const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 check('the sitemap lists the main pages and one page per bug, and nothing else', listed.join() === PAGES.join(), listed.join());
 check('every page in it was built', listed.every(resolves));
+const dates = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
+let fullHistory = false;
+try {
+  fullHistory = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { encoding: 'utf8' }).trim() === 'false';
+} catch { /* no git */ }
+check(fullHistory ? 'it says when pages last changed, and never in the future' : 'it gives no dates without the full git history',
+  fullHistory ? dates.length > 0 && dates.every((d) => d <= new Date().toISOString().slice(0, 10)) : dates.length === 0, dates.join());
 check('robots.txt was written', existsSync(join(DIST, 'robots.txt')));
 
 const page = (path) => {
@@ -71,6 +79,13 @@ const page = (path) => {
 };
 const NOINDEX = /<meta name="robots" content="noindex">/;
 check('404.html was built and is noindex', NOINDEX.test(page('404.html')));
+
+// On the first day a bug's address was only its number. Those links must keep working.
+const redirects = new Map(page('_redirects').split('\n').filter((line) => line.startsWith('/'))
+  .map((line) => line.split(/\s+/)).map(([from, to, code]) => [from, `${to} ${code}`]));
+const unmoved = bugPages.slice(0, 50).filter((to, i) =>
+  [`/bugs/${i + 1}`, `/bugs/${i + 1}/`].some((from) => redirects.get(from) !== `${to} 301`));
+check('the first 50 old addresses lead to the new ones', redirects.size === 100 && unmoved.length === 0, unmoved.join());
 
 /* ---------- puzzles ---------- */
 
@@ -83,8 +98,8 @@ check('every bug has a data file, and no held back puzzle does',
   readdirSync(join(DIST, 'data')).length === order.length
   && order.every((slug, i) => JSON.parse(page(`data/${i + 1}.json`) || '{}').title === titleOf(slug)));
 check('every bug has its own page, with its title and code, open to search engines', order.every((slug, i) => {
-  const html = page(`bugs/${i + 1}/index.html`);
-  return html.includes(`<link rel="canonical" href="https://jsdaily.org/bugs/${i + 1}/">`)
+  const html = page(`${bugPages[i]}index.html`);
+  return html.includes(`<link rel="canonical" href="https://jsdaily.org${bugPages[i]}">`)
     && html.includes(titleOf(slug)) && html.includes('class="row pick"') && !NOINDEX.test(html);
 }));
 check('the home page has bug 1 in it already', page('index.html').includes(titleOf(order[0])));
@@ -152,6 +167,12 @@ check('every page has a description', noDesc.length === 0,
 const titles = htmlFiles.map((f) => readFileSync(f, 'utf8').match(/<title>([^<]*)<\/title>/)?.[1]);
 const dupeTitles = [...new Set(titles.filter((t, i) => titles.indexOf(t) !== i))];
 check('no two pages share a title', dupeTitles.length === 0, dupeTitles.join(' | '));
+
+const jsonLd = (path) => JSON.parse(page(path).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] ?? '{}');
+check('the home page, the list and every bug describe themselves to search engines',
+  jsonLd('index.html')['@type'] === 'WebApplication'
+  && jsonLd('bugs/index.html').itemListElement?.map((item) => new URL(item.url).pathname).join() === bugPages.join()
+  && bugPages.every((path) => jsonLd(`${path}index.html`).url === `https://jsdaily.org${path}`));
 
 /* ---------- weight ---------- */
 

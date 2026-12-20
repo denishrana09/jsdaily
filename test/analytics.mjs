@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { bugPath } from '../src/lib/paths.js';
 import { UMAMI_WEBSITE_ID } from '../src/lib/track.js';
 import { openChrome, findBrowser, until, GREEN, RED, DIM, OFF } from './chrome.mjs';
 
@@ -80,7 +81,7 @@ async function visit(project, ports, host) {
   const games = Object.fromEntries(order.map((_, i) => [i + 1, { guesses: [1], status: 'won', day: i % 2 ? '2026-01-01' : '2026-01-02' }]));
   delete games[2];
   await js(`(localStorage.setItem('jsdaily.v1', JSON.stringify({ games: ${JSON.stringify(games)}, sent: [] })), 1)`);
-  await open('/bugs/2/');
+  await open(bugPath(2));
   await finish(2);
   await until(evaluate, `JSON.parse(sessionStorage.sent ?? '[]').length === 4`, { tries: 20 });
   const result = {

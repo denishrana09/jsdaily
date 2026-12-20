@@ -35,7 +35,7 @@ The browser checks use the Chrome or Edge already on the machine. They skip them
 | Path | What it is |
 | --- | --- |
 | `puzzles/` | The puzzles, and `order.json` with their numbers. See [puzzles/README.md](puzzles/README.md) for how to write and add them. |
-| `src/pages/bugs/` | One page per bug, such as `/bugs/12/`, and the list of all of them. |
+| `src/pages/bugs/` | One page per bug, such as `/bugs/12-cold-store-check/`, and the list of all of them. `public/_redirects` keeps the first, number-only addresses working. |
 | `src/lib/grade.js`, `store.js`, `day.js` | The rules of a game, saved progress, streaks and calendar days. |
 | `src/lib/track.js` | Analytics with Umami. Empty `UMAMI_WEBSITE_ID` to turn them off. |
 | `src/scripts/` | What runs on the page: the game, the list and the finish screen. |

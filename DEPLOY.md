@@ -40,7 +40,7 @@ nslookup -type=ns jsdaily.org 1.1.1.1
    | --- | --- |
    | Name | `jsdaily-org` (must be exactly this, the same as in `wrangler.toml`) |
    | Production branch | `main` |
-   | Build command | `npm run build` |
+   | Build command | `git fetch --unshallow \|\| true; npm run build` (the first part gets the dates for the sitemap) |
    | Deploy command | `npx wrangler deploy` (already filled in) |
 
 4. Choose **Save and Deploy** and wait for the build to finish.
@@ -50,7 +50,7 @@ nslookup -type=ns jsdaily.org 1.1.1.1
 - The build is green. If not, open the Worker, then **Deployments** and **View Build History**, and read the log. An error about a record that already exists means step 4 of part 1 was missed.
 - The Worker's **Settings** > **Domains & Routes** lists `jsdaily.org`.
 - <https://jsdaily.org> shows bug 1. A new certificate can take a few minutes.
-- <https://jsdaily.org/bugs/12/> opens bug 12, and <https://jsdaily.org/nope> says "undefined is not a page".
+- <https://jsdaily.org/bugs/12/> leads to `/bugs/12-cold-store-check/`, and <https://jsdaily.org/nope> says "undefined is not a page".
 
 ## Part 3: HTTPS, and no hidden analytics
 

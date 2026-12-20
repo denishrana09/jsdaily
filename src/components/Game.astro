@@ -4,8 +4,8 @@ import { ORDER, loadPuzzle } from '../lib/puzzles.js';
 import { leafHtml, metaText, rowsHtml } from '../lib/render.js';
 
 /**
- * The game, with bug `n` already in it. `mode` is "bug" (/bugs/12/, always that
- * one) or "home", where src/scripts/game.js swaps in the player's next bug.
+ * The game, with bug `n` already in it. `mode` is "bug" (its own page, always
+ * that one) or "home", where src/scripts/game.js swaps in the player's next bug.
  */
 const { n, mode } = Astro.props;
 const count = ORDER.length;

@@ -1,13 +1,26 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { bugPath } from '../../lib/paths.js';
 import { ORDER, loadPuzzle } from '../../lib/puzzles.js';
 import { leafHtml } from '../../lib/render.js';
 
 const puzzles = await Promise.all(ORDER.map(loadPuzzle));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'JavaScript bugs',
+  itemListElement: puzzles.map(({ title }, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: title,
+    url: new URL(bugPath(i + 1), Astro.site).href,
+  })),
+};
 ---
 <Base
   title={`All ${ORDER.length} JavaScript bugs | JSDaily`}
   description={`All ${ORDER.length} JSDaily puzzles in one list. Each is a short piece of JavaScript with one wrong line. Play them in any order.`}
+  jsonLd={jsonLd}
   current="bugs"
 >
   <div class="page-head">
@@ -17,7 +30,7 @@ const puzzles = await Promise.all(ORDER.map(loadPuzzle));
   <ol class="bugs" data-list>
     {puzzles.map(({ title, difficulty }, i) => (
       <li>
-        <a href={`/bugs/${i + 1}/`}>
+        <a href={bugPath(i + 1)}>
           <span class="leaf small" aria-hidden="true" set:html={leafHtml(i + 1)} />
           <span class="name">{title}<small><span class="sr-only">Bug {i + 1}, </span>{difficulty}</small></span>
           <span class="score" data-score={i + 1}>Not played</span>

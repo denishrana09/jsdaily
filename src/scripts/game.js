@@ -1,5 +1,6 @@
 import { dayKey } from '../lib/day.js';
 import { MAX_TRIES, guess, newGame, shareText, triesLeft } from '../lib/grade.js';
+import { bugPath } from '../lib/paths.js';
 import { fixHtml, leafHtml, metaText, rowsHtml } from '../lib/render.js';
 import {
   bestStreak, browserStorage, finishedDays, isFinished, lastWeek, load, nextBug, record, save, streak,
@@ -277,7 +278,7 @@ function drawProgress() {
     : `<p>${doneToday
       ? "Today's bug is done. Come back tomorrow to keep your streak, or carry on now."
       : "You haven't played today's bug yet."}</p>
-      <a class="btn plain" href="/bugs/${next}/">Play bug ${next}</a>`;
+      <a class="btn plain" href="${bugPath(next)}">Play bug ${next}</a>`;
   keepDate();
 }
 
@@ -285,7 +286,7 @@ function shareResult() {
   const data = readData();
   const today = dayKey(now());
   const text = shareText({
-    n, game, url: `${SITE}/bugs/${n}/`,
+    n, game, url: `${SITE}${bugPath(n)}`,
     streak: data.games[n]?.day === today ? streak(data, today) : 0,
   });
   return share(text, el.result.querySelector('[data-shared]'));

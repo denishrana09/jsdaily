@@ -12,6 +12,7 @@
 //   npm run build && node test/mobile.mjs
 
 import process from 'node:process';
+import { bugPath } from '../src/lib/paths.js';
 import { openChrome, findBrowser, until, GREEN, RED, DIM, OFF } from './chrome.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -104,7 +105,7 @@ for (const path of paths) {
 
 for (const [i, slug] of order.entries()) {
   const { bugLine } = JSON.parse(readFileSync(new URL(`../puzzles/${slug}/puzzle.json`, import.meta.url), 'utf8'));
-  await open(`/bugs/${i + 1}/`);
+  await open(bugPath(i + 1));
   await measure(slug);
   // WCAG 2.2 asks for 24px. Lines of code are stacked with no gap, so aim higher.
   const height = await evaluate(`JSON.stringify(Math.min(...[...document.querySelectorAll('.row.pick')].map((r) => r.offsetHeight)))`);

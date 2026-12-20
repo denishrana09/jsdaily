@@ -6,7 +6,7 @@ Each puzzle is a folder here, named after what the code does.
 
 `order.json` lists the folders that are on the site. The first is bug 1, the second is bug 2, and so on.
 
-**After launch, never move, remove or swap anything in `order.json`. Only add to the end.** A bug's number is in its address, in what people have shared, and in the progress saved in every player's browser. If bug 12 becomes another puzzle, old links open the wrong one and players see a result for a bug they never played. To repair a puzzle, change the files in its folder and leave its place alone.
+**After launch, never move, remove, rename or swap anything in `order.json`. Only add to the end.** A bug's number and folder name are in its address, in what people have shared, and in the progress saved in every player's browser. If bug 12 becomes another puzzle, old links open the wrong one and players see a result for a bug they never played. To repair a puzzle, change the files in its folder and leave its place alone.
 
 To add more bugs, add their folder names to the end of `order.json`. Nothing else has to change: the pages, the list, the sitemap, the finish screen and every "50" in the text follow the length of that file. Someone who had finished all 50 gets bug 51 on their next visit.
 
