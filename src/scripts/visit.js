@@ -8,11 +8,13 @@ const SIGNS = ['pointermove', 'pointerdown', 'wheel', 'keydown'];
 
 const storage = () => { try { return globalThis.sessionStorage ?? null; } catch { return null; } };
 
-function onSign(event) {
+async function onSign(event) {
   if (!event.isTrusted) return; // made by a script, not by a hand
   SIGNS.forEach((sign) => window.removeEventListener(sign, onSign));
+  // Remembered only once it is sent. If Umami was blocked, or the visitor left
+  // before it had loaded, the next page tries again.
+  if (!(await track('visitor_active'))) return;
   try { storage()?.setItem(KEY, '1'); } catch { /* sent again on the next page */ }
-  track('visitor_active');
 }
 
 track();

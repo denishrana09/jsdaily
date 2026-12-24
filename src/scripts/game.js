@@ -21,6 +21,8 @@ const built = Number(root.dataset.n); // the bug already in the page
 let memory;  // used when the browser won't let us save
 const readData = () => memory ?? load(browserStorage());
 
+const store = (data) => { if (memory || !save(browserStorage(), data)) memory = data; };
+
 /** The home page plays the lowest unfinished bug, and has none once all are done. */
 const n = root.dataset.game === 'home' ? nextBug(readData(), count) : built;
 
@@ -33,6 +35,7 @@ async function start() {
   if (n === null) {
     root.remove();
     showFinish(readData(), count);
+    tellMilestones(); // in case the last bug's page could not
     return keepDate();
   }
   if (n !== built) root.classList.add('loading');
@@ -161,26 +164,32 @@ function play(line) {
   if (isStale(data)) return location.reload();
 
   game = guess(game, puzzle, line);
-  let next = record(data, n, game, dayKey(now()));
+  const next = record(data, n, game, dayKey(now()));
   const done = isFinished(game);
 
   if (game.guesses.length === 1) track('bug_started', { bug: n });
   if (done) {
     track('puzzle_finished', { bug: n, found: game.status === 'won', tries: game.guesses.length });
-    const once = (key, ...event) => {
-      if (next.sent.includes(key)) return;
-      next = { ...next, sent: [...next.sent, key] };
-      track(...event);
-    };
-    if (finishedDays(next).size >= 3) once('played_3_days', 'played_3_days');
-    if (nextBug(next, count) === null) once(`finished_all_${count}`, 'finished_all', { bugs: count });
   }
-  if (memory || !save(browserStorage(), next)) memory = next;
+  store(next);
+  if (done) tellMilestones();
 
   if (game.status !== 'won') drawMiss(line, game.guesses.length - 1, !done);
   drawStatus();
   if (done) finish(true);
   keepFocus(line, done);
+}
+
+/** Sends the once-per-browser events that are due, and remembers only those that were sent. */
+async function tellMilestones() {
+  const once = async (key, ...event) => {
+    if (readData().sent.includes(key) || !(await track(...event))) return;
+    const data = readData(); // again: another bug may have been played meanwhile
+    store({ ...data, sent: [...data.sent, key] });
+  };
+  const data = readData();
+  if (finishedDays(data).size >= 3) await once('played_3_days', 'played_3_days');
+  if (nextBug(data, count) === null) await once(`finished_all_${count}`, 'finished_all', { bugs: count });
 }
 
 /**

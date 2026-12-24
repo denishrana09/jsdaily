@@ -29,7 +29,11 @@ function loadUmami() {
     script.dataset.websiteId = UMAMI_WEBSITE_ID;
     script.dataset.tag = trafficTag();
     script.onload = () => resolve(window.umami);
-    script.onerror = reject;
+    script.onerror = () => {
+      umami = undefined; // so the next event tries again
+      script.remove();
+      reject(new Error('Umami did not load'));
+    };
     document.head.append(script);
   });
   return umami;
@@ -46,11 +50,14 @@ function loadUmami() {
  *
  * Without a name it only counts the page view. Umami's free plan has 100,000
  * events a month, and each detail in the braces counts as one more.
+ *
+ * True if it was handed to Umami, false if Umami is off, blocked or not loaded.
  */
 export async function track(name, details) {
-  if (!UMAMI_WEBSITE_ID || location.hostname !== HOST) return;
+  if (!UMAMI_WEBSITE_ID || location.hostname !== HOST) return false;
   try {
     const { track: send } = await loadUmami();
     if (name) await send(name, details);
-  } catch { /* blocked or offline: the game must not notice */ }
+    return true;
+  } catch { return false; /* blocked or offline: the game must not notice */ }
 }

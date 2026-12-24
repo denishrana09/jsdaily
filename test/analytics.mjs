@@ -48,12 +48,14 @@ async function openSite(project, ports, host) {
     ...ports, profile: `jsdaily-analytics-${Date.now()}`, root: project, host,
   });
   const asked = [];
+  const umami = { blocked: false }; // set to true to act like an ad blocker
   const FAKE = `window.sent = JSON.parse(sessionStorage.sent ?? '[]');
     window.tag = { ...document.currentScript.dataset };
     window.umami = { track: async (...event) => { sent.push(event); sessionStorage.sent = JSON.stringify(sent); } };`;
   on('Fetch.requestPaused', ({ requestId, request }) => {
     if (new URL(request.url).host === new URL(base).host) return send('Fetch.continueRequest', { requestId });
     asked.push(request.url);
+    if (umami.blocked) return send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
     return send('Fetch.fulfillRequest', {
       requestId, responseCode: 200, body: Buffer.from(FAKE).toString('base64'),
       responseHeaders: [{ name: 'Content-Type', value: 'application/javascript' }],
@@ -66,9 +68,10 @@ async function openSite(project, ports, host) {
     await send('Page.navigate', { url: base + path });
     await until(evaluate, `location.pathname === '${path}' && document.readyState === 'complete' && (!document.querySelector('[data-game]') || document.querySelector('[data-ready]'))`);
   };
-  return { send, evaluate, js, open, asked, server };
+  return { send, evaluate, js, open, asked, umami, server };
 }
 
+const pause = () => new Promise((resolve) => setTimeout(resolve, 300));
 const sentNow = `JSON.parse(sessionStorage.sent ?? '[]')`;
 
 /** A whole visit: reads the About page, moves the mouse, plays two bugs and shares. */
@@ -91,6 +94,7 @@ async function visit(project, ports, host) {
   await until(evaluate, `window.umami`, { tries: 20 });
   const automated = await js(`window.tag ?? null`);
   await js(`(window.dispatchEvent(new Event('pointermove')), 1)`); // made by a script
+  await pause();
   const quiet = await js(sentNow);
 
   // From here on it looks like anybody's browser.
@@ -121,6 +125,42 @@ async function visit(project, ports, host) {
   return result;
 }
 
+/** Umami can't be reached while the last bug is finished, on the third day, and later it can. */
+async function lateVisit(project, ports, host) {
+  const { send, evaluate, js, open, umami, server } = await openSite(project, ports, host);
+  const finish = async (n) => {
+    const { bugLine } = JSON.parse(readFileSync(`${ROOT}/puzzles/${order[n - 1]}/puzzle.json`, 'utf8'));
+    await js(`(document.querySelector('[data-line="${bugLine}"]').click(), document.querySelector('[data-submit]').click(), 1)`);
+    await until(evaluate, `document.querySelector('.result h2')`);
+  };
+  const moveMouse = () => send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 50, y: 60 });
+
+  umami.blocked = true;
+  await open('/about/');
+  const games = Object.fromEntries(order.map((_, i) => [i + 1, { guesses: [1], status: 'won', day: i % 2 ? '2026-01-01' : '2026-01-02' }]));
+  delete games[2];
+  await js(`(localStorage.setItem('jsdaily.v1', JSON.stringify({ games: ${JSON.stringify(games)}, sent: [] })), 1)`);
+  await open(bugPath(2));
+  await moveMouse();
+  await finish(2);
+  await pause();
+  // The script failed on this page, and has to be asked for again.
+  umami.blocked = false;
+  await js(`(Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }),
+    document.querySelector('[data-share]').click(), 1)`);
+  await until(evaluate, `${sentNow}.length === 1`, { tries: 20 });
+  for (let i = 0; i < 2; i++) { // the finish screen, twice, told once
+    await open('/');
+    await until(evaluate, `document.querySelector('[data-finish] [data-share]')`);
+    await moveMouse();
+    await until(evaluate, `${sentNow}.length === 4`, { tries: 20 });
+    await pause();
+  }
+  const sent = await js(sentNow);
+  await server.stop();
+  return sent.map((event) => event[0]);
+}
+
 const order = JSON.parse(readFileSync(`${ROOT}/puzzles/order.json`, 'utf8'));
 
 const on = await visit(COPY, { previewPort: 4361, cdpPort: 9361 }, 'jsdaily.org');
@@ -143,10 +183,15 @@ const expected = [
 check('each event is sent once, with nothing extra', JSON.stringify(on.sent.map((event) => event.filter(Boolean))) === JSON.stringify(expected), JSON.stringify(on.sent));
 check('the About page names Umami', on.about.includes('Umami') && !on.about.includes('no analytics'));
 
+const late = await lateVisit(COPY, { previewPort: 4364, cdpPort: 9364 }, 'jsdaily.org');
+check('after Umami was blocked, the same page can still send', late[0] === 'result_shared', late.join());
+check('and what it was not told is told later, once',
+  late.slice(1).sort().join() === 'finished_all,played_3_days,visitor_active', late.join());
+
 const local = await openSite(COPY, { previewPort: 4363, cdpPort: 9363 });
 await local.open('/');
 await local.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 50, y: 60 });
-await local.js('new Promise((resolve) => setTimeout(() => resolve(1), 300))');
+await pause();
 check('on localhost nothing is loaded', local.asked.length === 0, local.asked.join());
 await local.server.stop();
 

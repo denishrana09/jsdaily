@@ -237,7 +237,8 @@ for (const line of await wrongLines(third, 3)) {
 }
 check('three misses end the game', (await text('.result h2')) === 'This one got away');
 check('a miss still keeps the streak', (await text('.streak b')) === '3 days in a row');
-check('the third day sends the 3 day event once', (await storage()).sent.join() === 'played_3_days');
+// Nothing is sent from this address. test/analytics.mjs checks that it is, and once.
+check('the 3 day event is not marked as sent when it was not', (await storage()).sent.length === 0);
 await shot('phone-lost-dark-top');
 await shot('phone-lost-dark', true);
 
@@ -320,7 +321,7 @@ check('with one left, the home page has that one', (await title()) === metaOf(6)
 await guessLine(metaOf(6).bugLine);
 check('the last bug shows its result first', (await text('.result h2')) === 'Found it first try');
 check('then leads to the finish screen', (await text('[data-next]')).includes(`all ${count} bugs finished`));
-check('the finished event is marked as sent', (await storage()).sent.includes(`finished_all_${count}`));
+check('nor is the finished event', (await storage()).sent.length === 0);
 await shot('phone-last-bug', true);
 await follow('[data-next] a');
 await until(evaluate, `document.querySelector('[data-finish] h1')`);
