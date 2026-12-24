@@ -1,6 +1,7 @@
 // This builds a copy of the site with a made-up website ID
 // and checks what is loaded, what is sent, and what the About page says. The
-// browser never reaches Umami: every request to it is answered here.
+// browser never reaches Umami: every request to it, made to this site's /jsd/ like
+// on Cloudflare, is answered here. test/worker.test.mjs checks what /jsd/ does.
 //
 //   npm run test:analytics
 
@@ -53,8 +54,10 @@ async function openSite(project, ports, host) {
     window.tag = { ...document.currentScript.dataset };
     window.umami = { track: async (...event) => { sent.push(event); sessionStorage.sent = JSON.stringify(sent); } };`;
   on('Fetch.requestPaused', ({ requestId, request }) => {
-    if (new URL(request.url).host === new URL(base).host) return send('Fetch.continueRequest', { requestId });
-    asked.push(request.url);
+    const url = new URL(request.url);
+    const sameSite = url.host === new URL(base).host;
+    if (sameSite && !url.pathname.startsWith('/jsd/')) return send('Fetch.continueRequest', { requestId });
+    asked.push(sameSite ? url.pathname : request.url);
     if (umami.blocked) return send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
     return send('Fetch.fulfillRequest', {
       requestId, responseCode: 200, body: Buffer.from(FAKE).toString('base64'),
@@ -164,9 +167,9 @@ async function lateVisit(project, ports, host) {
 const order = JSON.parse(readFileSync(`${ROOT}/puzzles/order.json`, 'utf8'));
 
 const on = await visit(COPY, { previewPort: 4361, cdpPort: 9361 }, 'jsdaily.org');
-check('with an ID, only the Umami script is loaded', on.asked.every((url) => url === 'https://cloud.umami.is/script.js'), on.asked.join());
+check("with an ID, only Umami's script is loaded, from this site's own /jsd/", on.asked.every((url) => url === '/jsd/s.js'), on.asked.join());
 check('on every one of the 4 pages opened, so each is counted', on.asked.length === 4, String(on.asked.length));
-check('with the ID, and page views left on', on.tag?.websiteId === ID && !('autoTrack' in on.tag), JSON.stringify(on.tag));
+check('with the ID, page views left on, and events sent to /jsd/ too', on.tag?.websiteId === ID && !('autoTrack' in on.tag) && on.tag.hostUrl === '/jsd', JSON.stringify(on.tag));
 check('a headless browser is tagged "automated", an ordinary one "browser"', on.automated?.tag === 'automated' && on.tag?.tag === 'browser', `${on.automated?.tag}, ${on.tag?.tag}`);
 check('opening a page, or an event made by a script, is not an active visitor', on.quiet.length === 0, JSON.stringify(on.quiet));
 const expected = [

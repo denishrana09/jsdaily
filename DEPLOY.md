@@ -105,7 +105,9 @@ Do this when parts 2 to 4 work. The code is on GitHub now, but the old GitLab pr
 4. Paste it between the quotes of `UMAMI_WEBSITE_ID` in `src/lib/track.js`. The About page changes its privacy text by itself.
 5. Run `npm run verify`, commit, and push to `main`.
 
-**Check it worked:** open <https://jsdaily.org> and finish a bug. Within a minute, Umami shows the page view, and `puzzle_finished` under **Events**. Ad blockers often block Umami, so try without one.
+**Check it worked:** open <https://jsdaily.org> and finish a bug. Within a minute, Umami shows the page view, and `puzzle_finished` under **Events**, with your own country.
+
+Umami's script and events go through `jsdaily.org/jsd/`, so blockers that list Umami's own addresses, and Firefox's tracking protection, don't stop them. `worker/index.js` does this. If you turn analytics off, it does nothing.
 
 ## Who is visiting?
 

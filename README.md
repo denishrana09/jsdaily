@@ -4,7 +4,7 @@ One JavaScript bug a day, at [jsdaily.org](https://jsdaily.org). Each is a short
 
 There are 50 bugs, numbered and the same for everyone. All are open from the start. The home page gives you the first one you haven't finished, and your streak counts the days in a row on which you finished at least one.
 
-It is a static site built with Astro. There is no server, account or database: progress is kept in the browser.
+It is a static site built with Astro. There is no account or database: progress is kept in the browser. The only code on a server is a small Cloudflare Worker that passes analytics on to Umami.
 
 ## Run it
 
@@ -40,4 +40,5 @@ The browser checks use the Chrome or Edge already on the machine. They skip them
 | `src/lib/track.js` | Analytics with Umami. Empty `UMAMI_WEBSITE_ID` to turn them off. "Who is visiting?" in [DEPLOY.md](DEPLOY.md) says how to read them. |
 | `src/scripts/` | What runs on the page: the game, the list, the finish screen and counting visits. |
 | `design/` | Source of the share image and icons. `npm run images` draws them again. |
+| `worker/index.js` | Runs on Cloudflare only for addresses that aren't a file. It passes Umami's script and events through `jsdaily.org/jsd/`. |
 | `wrangler.toml` | Cloudflare settings. |

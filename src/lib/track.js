@@ -7,7 +7,9 @@
 // "Who is visiting?" in DEPLOY.md says how to tell people from bots with this.
 export const UMAMI_WEBSITE_ID = '1e8925d0-a775-49bb-a007-8ad041dba7f9';
 
-const SCRIPT = 'https://cloud.umami.is/script.js';
+// Umami's script and its events go through this site's own address, by
+// worker/index.js, so that blockers which list Umami's addresses don't stop them.
+const PROXY = '/jsd';
 const HOST = 'jsdaily.org'; // nothing is loaded on localhost or a test address
 
 let umami;
@@ -25,7 +27,8 @@ const trafficTag = () =>
 function loadUmami() {
   umami ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = SCRIPT;
+    script.src = `${PROXY}/s.js`;
+    script.dataset.hostUrl = PROXY;
     script.dataset.websiteId = UMAMI_WEBSITE_ID;
     script.dataset.tag = trafficTag();
     script.onload = () => resolve(window.umami);

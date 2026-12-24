@@ -1,4 +1,5 @@
 name = "jsdaily-org"
+main = "worker/index.js"
 compatibility_date = "2026-10-01"
 
 routes = [
@@ -7,4 +8,5 @@ routes = [
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "404-page"

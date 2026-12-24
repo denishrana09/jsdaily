@@ -14,12 +14,13 @@
     "images": "npm run build && node design/render.mjs",
     "test:puzzles": "node --experimental-vm-modules --no-warnings test/puzzles.mjs",
     "test:logic": "node --test test/logic.test.mjs",
+    "test:worker": "node --test test/worker.test.mjs",
     "test:contrast": "node test/contrast.mjs",
     "test:links": "node test/links.mjs",
     "test:mobile": "node test/mobile.mjs",
     "test:play": "node test/play.mjs",
     "test:analytics": "node test/analytics.mjs",
-    "test": "npm run test:logic && npm run test:puzzles && npm run test:contrast",
+    "test": "npm run test:logic && npm run test:worker && npm run test:puzzles && npm run test:contrast",
     "verify": "npm run build && npm test && npm run test:links && npm run test:mobile && npm run test:play && npm run test:analytics"
   },
   "devDependencies": {
